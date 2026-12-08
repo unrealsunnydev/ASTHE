@@ -11,7 +11,7 @@ package util.formatter;
 
 	Ignore this class, until you want to add more of them.
 **/
-class Formatter extends util.StringFormatter {
+class Formatter extends util.StringUtil.StringFormatter {
 	public function new(key:String) { super(key); }
 
 	override public function apply(v:Null<Dynamic>, ?arg:String = null):String {

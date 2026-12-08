@@ -74,7 +74,7 @@ class StringUtil {
 		@return Bool
 	**/
 	inline public static function isBlank<T:Null<String>>(s:T):Bool {
-		return @:nullSafety(Off) (s == null || s.trim().length <= 0 || Std.string(s) == "null"); // Depending on target, we can get -1
+		return @:nullSafety(Off) (s == null || s.trim().length <= 0 || Std.string(s) == "null");
 	}
 
 	/**
@@ -137,6 +137,10 @@ class StringUtil {
 				modArg = content.substr(modifier + 2).trim();
 			}
 
+			if (str.substr(str.indexOf("{") + 1, 1) != "0") {
+				throw new haxe.Exception("Out of bounds! You're trying to access an index that doesn't exists.");
+			}
+
 			// Polymorphism: Add all formatters here to return the formatted string!
 			var formatter:StringFormatter = switch(modKey) {
 				case "X" | "x": new util.formatter.HexFormatter(modKey);
@@ -190,14 +194,13 @@ class StringUtil {
 		@param digits How many digits right to pad.
 		@return String
 	**/
-	public static function hexFloat(n:Float, ?digits:Int):String {
+	inline public static function hexFloat(n:Float, ?digits:Int):String {
 		var s = "";
-		var hexChars = "0123456789ABCDEF";
 		var v = n;
 
 		do {
 			var digit = Std.int(v % 16);
-			s = hexChars.charAt(digit) + s;
+			s = "0123456789ABCDEF".charAt(digit) + s;
 			v = Math.floor(v / 16);
 		} while (v > 0);
 
@@ -250,5 +253,23 @@ class StringUtil {
 		}
 
 		return s;
+	}
+}
+
+/**
+	Utiliy class dedicated to formatting strings
+**/
+class StringFormatter {
+	public var key:String = "";
+	public function new(key:String) { this.key = key; }
+
+	/**
+		Apply the string formatting
+		@param value The string to format
+		@param arg Optional arguments to use
+		@return Null<String>
+	**/
+	public function apply(value:Null<Dynamic>, ?arg:String):String {
+		return Std.string(value);
 	}
 }

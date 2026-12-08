@@ -6,7 +6,7 @@
 
 package util.formatter;
 
-class HexFormatter extends StringFormatter {
+class HexFormatter extends util.StringUtil.StringFormatter {
 	public function new(key:String) { super(key); }
 
 	override public function apply(v:Null<Dynamic>, ?arg:String = null):String {
@@ -26,7 +26,7 @@ class HexFormatter extends StringFormatter {
 			got = StringUtil.hexFloat(v, padding);
 		}
 		else {
-			throw new haxe.Exception("Value is not Int or Float!");
+			throw new haxe.Exception("Value is not NaN!");
 		}
 
 		return (key == "x") ? got.toLowerCase() : got;

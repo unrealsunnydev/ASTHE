@@ -9,7 +9,7 @@ package util.formatter;
 /**
 	Formats the string to `UPPERCASE` or `lowercase`
 **/
-class CaseFormatter extends util.StringFormatter {
+class CaseFormatter extends util.StringUtil.StringFormatter {
 	public function new(key:String) { super(key); }
 
 	override public function apply(v:Null<Dynamic>, ?arg:String = null):String {
@@ -18,6 +18,6 @@ class CaseFormatter extends util.StringFormatter {
 		if (util.StringUtil.isBlank(v))
 			throw new haxe.Exception("The value to format is blank!");
 
-		return (key == "U") ? v : v.toLowerCase();
+		return (key == "U") ? v.toUpperCase() : v.toLowerCase();
 	}
 }
