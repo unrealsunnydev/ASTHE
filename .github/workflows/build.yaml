@@ -45,19 +45,6 @@ jobs:
         run: |
           $p = [System.IO.Path]::GetDirectoryName("$env:HAXE_STD_PATH")
           echo "HAXEPATH=$p" >> $env:GITHUB_ENV
-      - name: "Cache Haxe & Libraries"
-        uses: actions/cache@v5
-        with:
-          path: ${{ runner.os == 'Windows' && '%USERPROFILE%\\.haxelib' || '~/.haxelib' }}
-          key: cache-haxe-${{matrix.target}}-${{hashFiles('**/hmm.json')}}
-          restore-keys: |
-            cache-haxe-${{matrix.target}}
-      - name: "Cache Local Libraries"
-        uses: actions/cache@v5
-        with:
-          path: ".haxelib"
-          key: cache-gamelibs-${{ matrix.target }}-${{ hashFiles('**/hmm.json') }}
-          restore-keys: cache-gamelibs-${{ matrix.target }}-
       - name: "Install Dependencies"
         run: |
           haxelib --global install hmm --quiet
