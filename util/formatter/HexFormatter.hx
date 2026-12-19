@@ -17,6 +17,7 @@ class HexFormatter extends util.StringUtil.StringFormatter {
 
 		// The gotten value
 		var got = "";
+		#if !js
 		if (v is Int) {
 			var r:Int = v;
 			got = StringTools.hex(r, padding);
@@ -25,8 +26,13 @@ class HexFormatter extends util.StringUtil.StringFormatter {
 			var r:Float = v;
 			got = StringUtil.hexFloat(v, padding);
 		}
+		#else
+		if (js.Syntax.typeof(v) == "number") {
+			got = StringUtil.hexFloat(v, padding);
+		}
+		#end
 		else {
-			throw new haxe.Exception("Value is not NaN!");
+			throw new haxe.Exception("Value is NaN!");
 		}
 
 		return (key == "x") ? got.toLowerCase() : got;
