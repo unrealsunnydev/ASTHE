@@ -196,6 +196,8 @@ class StringUtil {
 	**/
 	inline public static function hexFloat(n:Float, ?digits:Int):String {
 		var s = "";
+
+		#if !js
 		var v = n;
 
 		do {
@@ -203,8 +205,11 @@ class StringUtil {
 			s = "0123456789ABCDEF".charAt(digit) + s;
 			v = Math.floor(v / 16);
 		} while (v > 0);
+		#else
+		s = untyped Math.trunc(v).toString(16).toUpperCase();
+		#end
 
-		if (digits != null)
+		if (digits != null #if js && js.Syntax.typeof(digits) != "undefined" #end)
 			s = StringTools.lpad(s, "0", digits);
 
 		return s;
