@@ -31,6 +31,7 @@ package firetongue;
 	* `@:nullSafety` parcial implementation;
 	* Fixed `tongue.getIndexString(LanguageRegionNative)` bug;
 	* Fixed `IndexString.Region` typo on checker.
+	* Null Coalescing Operator (?.) is used on every "arg != null && arg.field ..."
 
 	--- ADDITIONS ---
 	* Added Android Strings Resource parser.
@@ -39,7 +40,7 @@ package firetongue;
 	If you want to use this version in your project, you can totally use it!
 	But following `FireTongue`'s license.
 
-	- Sunnydev31 (@unreal.sunnydev)
+	- Sunnydev31 (@unrealsunnydev)
 */
 
 
@@ -169,7 +170,8 @@ class FireTongue
 	{
 		forceFlagsToCase = (forceCase != null) ? forceCase : Case.Upper;
 		getter = new Getter(framework, checkFile, getText, getDirectoryContents);
-		if (StringUtil.isBlank(locale)) locale = defaultLocale;
+		if (StringUtil.isBlank(locale))
+			locale = defaultLocale;
 	}
 
 	/**
@@ -212,17 +214,13 @@ class FireTongue
 
 		var dirStr = (params.directory);
 		if (StringUtil.isBlank(dirStr))
-		{
 			dirStr = "assets/locales/";
-		}
 
 		locale = localeFormat(params.locale);
 		directory = dirStr;
 
 		if (isLoaded)
-		{
 			clearData(); // if we have an existing locale already loaded, clear it out first
-		}
 
 		addFinishedCallback(params.finishedCallback);
 
@@ -254,9 +252,7 @@ class FireTongue
 	public function get(flag:Null<String>, context:String = "data", safe:Bool = true):Null<String>
 	{
 		if (StringUtil.isBlank(flag))
-		{
 			return null; //weird
-		}
 
 		var orig_flag:String = flag;
 		flag = switch (forceFlagsToCase)
@@ -267,16 +263,12 @@ class FireTongue
 		}
 
 		if (context == "index")
-		{
 			return matchIndexString(flag);
-		}
 
 		var index:Map<String, String>;
 		index = indexData.get(context);
 		if (index == null)
-		{
 			return flag;
-		}
 
 		var str:Null<String> = "";
 		try
@@ -287,13 +279,9 @@ class FireTongue
 			{
 				var redirectStr = tryRedirect(index, str);
 				if (redirectStr != null)
-				{
 					str = redirectStr;
-				}
 				else if (safe) // Old logic was weird
-				{
 					str = flag;
-				}
 
 				// Replace standard stuff:
 
@@ -315,13 +303,9 @@ class FireTongue
 		catch (e:Dynamic)
 		{
 			if (safe)
-			{
 				return orig_flag;
-			}
 			else
-			{
 				throw("LocaleData.getText(" + flag + "," + context + ")");
-			}
 		}
 
 		index = null;
@@ -329,9 +313,7 @@ class FireTongue
 		if (StringUtil.isBlank(str))
 		{
 			if (safe)
-			{
 				return orig_flag;
-			}
 		}
 
 		return str;
@@ -353,7 +335,7 @@ class FireTongue
 		try
 		{
 			var xml:Null<Fast> = indexFont.get(str);
-			if (xml != null && xml.hasNode.font)
+			if (xml?.hasNode.font)
 			{
 				replace.name = xml.node.font.att.replace;
 
@@ -366,20 +348,16 @@ class FireTongue
 							var replacestr:String = sizeNode.att.replace;
 							if (!StringUtil.isBlank(replacestr))
 							{
-								replace.size = Std.parseInt(replacestr);
-								if (replace.size == 0)
-								{
-									replace.size = size;
-								}
+								var fontsize = Std.parseInt(replacestr);
+								replace.size = (fontsize == 0) ? size : fontsize;
 							}
 						}
 					}
 				}
 			}
+
 			if (StringUtil.isBlank(replace.name))
-			{
 				replace.name = str;
-			}
 		}
 		catch (e:Dynamic)
 		{
@@ -455,15 +433,12 @@ class FireTongue
 	{
 		var node:Fast = indexLocales.get(targetLocale);
 
-		if (!StringUtil.isBlank(child) && node != null && node.hasNode.resolve(child))
-		{
+		if (!StringUtil.isBlank(child) && node?.hasNode.resolve(child))
 			node = node.node.resolve(child);
-		}
 
-		if (!StringUtil.isBlank(attribute) && node != null && node.has.resolve(attribute))
-		{
+		if (!StringUtil.isBlank(attribute) && node?.has.resolve(attribute))
 			return node.att.resolve(attribute);
-		}
+
 		return "";
 	}
 
@@ -475,14 +450,10 @@ class FireTongue
 	public function getIndexString(indexString:IndexString, targetLocale:String = "", currLocale:String = ""):String
 	{
 		if (StringUtil.isBlank(currLocale))
-		{
 			currLocale = locale;
-		}
 
 		if (StringUtil.isBlank(targetLocale))
-		{
 			targetLocale = locale;
-		}
 
 		// get the locale entry for the target locale from the index
 		var lindex:Fast = indexLocales.get(targetLocale);
@@ -503,118 +474,59 @@ class FireTongue
 				if (lNode.has.id)
 				{
 					var lnid:String = lNode.att.id;
-					if (lnid.indexOf(currLocale) != -1) // if it matches the CURRENT locale
-					{
+
+					if (lnid.contains(currLocale)) // if it matches the CURRENT locale
 						currLangNode = lNode; // labels in CURRENT language
-					}
-					if (lnid.indexOf(targetLocale) != -1) // if it matches its own NATIVE locale
-					{
+
+					if (lnid.contains(targetLocale)) // if it matches its own NATIVE locale
 						nativeNode = lNode; // labels in NATIVE language
-					}
+
 					if (currLangNode != null && nativeNode != null)
-					{
 						break;
-					}
 				}
 			}
 		}
 
 		switch (indexString)
 		{
-			case IndexString.TheWordLanguage:
-				// return the localized word "LANGUAGE"
+			case IndexString.TheWordLanguage: // return the localized word "LANGUAGE"
 				if (lindex.hasNode.ui && lindex.node.ui.has.language)
-				{
 					return lindex.node.ui.att.language;
-				}
-			case IndexString.TheWordRegion:
-				// return the localized word "REGION"
+			case IndexString.TheWordRegion: // return the localized word "REGION"
 				if (lindex.hasNode.ui && lindex.node.ui.has.region)
-				{
 					return lindex.node.ui.att.region;
-				}
-			case IndexString.Language:
-				// return the name of this language in CURRENT language
-				if (currLangNode != null && currLangNode.has.language)
-				{
+			case IndexString.Language: // return the name of this language in CURRENT language
+				if (currLangNode?.has.language)
 					return currLangNode.att.language;
-				}
-			case IndexString.LanguageNative:
-				// return the name of this language in NATIVE language
-				if (nativeNode != null && nativeNode.has.language)
-				{
+			case IndexString.LanguageNative: // return the name of this language in NATIVE language
+				if (nativeNode?.has.language)
 					return nativeNode.att.language;
-				}
-			case IndexString.Region:
-				// return the name of this region in CURRENT language
-				if (currLangNode != null && currLangNode.has.region)
-				{
+			case IndexString.Region: // return the name of this region in CURRENT language
+				if (currLangNode?.has.region)
 					return currLangNode.att.region;
-				}
-			case IndexString.RegionNative:
-				// return the name of this region in NATIVE language
-				if (nativeNode != null && nativeNode.has.region)
-				{
+			case IndexString.RegionNative: // return the name of this region in NATIVE language
+				if (nativeNode?.has.region)
 					return nativeNode.att.region;
-				}
 			case IndexString.LanguageBilingual:
 				// return the name of this language in both CURRENT and NATIVE, if different
-				var lang:String = "";
-				var langnative:String = "";
-				if (nativeNode != null && nativeNode.has.language)
-				{
-					langnative = nativeNode.att.language;
-				}
-				if (currLangNode != null && currLangNode.has.language)
-				{
-					lang = currLangNode.att.language;
-				}
-				if (lang == langnative)
-				{
-					return lang;
-				}
-				else
-				{
-					return lang + " (" + langnative + ")";
-				}
+				var lang:String = getIndexString(IndexString.Language, targetLocale, currLocale) ?? "";
+				var langnative:String = getIndexString(IndexString.LanguageNative, targetLocale, currLocale) ?? "";
+				return (lang == langnative) ? lang : lang + " (" + langnative + ")";
 			case IndexString.LanguageRegion:
 				// return something like "Inglés (Estados Unidos)" in CURRENT language (ex: curr=spanish native=english)
 				// returns only the language name if region is not set
 
-				if (currLangNode != null)
-				{
-				var lang:String = "";
-				var reg:String = "";
-					if (currLangNode.has.language) {
-						lang = currLangNode.att.language;
-					}
-					if (currLangNode.has.region)
-					{
-						reg = currLangNode.att.region;
-					}
-
-					return lang + (!StringUtil.isBlank(reg) ? " (" + reg + ")" : "");
-				}
+				var lang:String = getIndexString(IndexString.Language, targetLocale, currLocale) ?? "";
+				var reg:String = getIndexString(IndexString.Region, targetLocale, currLocale) ?? "";
+				return lang + (!StringUtil.isBlank(reg) ? " (" + reg + ")" : "");
 			case IndexString.LanguageRegionNative:
 				// return something like "English (United States)" in NATIVE language (ex: curr=spanish native=english)
 				// returns only the language name if region is not set
-				if (nativeNode != null)
-				{
-					var lang:String = "";
-					var reg:String = "";
-					if (nativeNode.has.language)
-					{
-						lang = nativeNode.att.language;
-					}
-					if (nativeNode.has.region)
-					{
-						reg = nativeNode.att.region;
-					}
 
-					return lang + (!StringUtil.isBlank(reg) ? " (" + reg + ")" : "");
-				}
-			default:
-				// donothing
+				var lang:String = getIndexString(IndexString.LanguageNative, targetLocale, currLocale) ?? "";
+				var reg:String = getIndexString(IndexString.RegionNative, targetLocale, currLocale) ?? "";
+				return lang + (!StringUtil.isBlank(reg) ? " (" + reg + ")" : "");
+			default: // do nothing
 		}
 		return Std.string(indexString);
 	}
@@ -634,7 +546,7 @@ class FireTongue
 		}
 		catch (e:String)
 		{
-			return "ERROR:(" + id + ") for (" + locale + ") body not found";
+			trace("ERROR: ({0}) for ({1}) body not found", id, locale);
 		}
 		return "";
 	}
@@ -694,9 +606,8 @@ class FireTongue
 	private function doReplace(s:String, sub:String, by:String):String
 	{
 		if (replaceFunction != null)
-		{
 			return replaceFunction(s, sub, by);
-		}
+
 		return StringTools.replace(s, sub, by);
 	}
 
@@ -763,10 +674,10 @@ class FireTongue
 		for (key in map.keys())
 		{
 			var element = map.get(key);
+
 			if (onRemove != null)
-			{
 				onRemove(element);
-			}
+
 			map.remove(key);
 		}
 	}
@@ -808,20 +719,16 @@ class FireTongue
 				var newLocale:String = doReplace(str, directory, "");
 				newLocale = doReplace(newLocale, "\\", "/");
 				var split:Array<String> = newLocale.split("/");
-				if (split != null && split.length > 0)
+				if (split?.length > 0)
 				{
 					newLocale = split[0];
 					if (false == (newLocale.length == 5 && newLocale.charAt(2) == "-"))
-					{
 						newLocale = "";
-					}
 				}
 				if (newLocale.indexOf("_") != 0 && newLocale.indexOf(".") == -1)
 				{
 					if (localeCandidates.indexOf(newLocale) == -1)
-					{
 						localeCandidates.push(newLocale);
-					}
 				}
 			}
 
@@ -881,9 +788,7 @@ class FireTongue
 
 		var loc:String = locale;
 		if (checkVsDefault)
-		{
 			loc = defaultLocale;
-		}
 
 		var raw_data:String = loadText(loc + "/" + fileName);
 		switch (fileType)
@@ -897,21 +802,17 @@ class FireTongue
 				else if (checkMissing)
 				{
 					if (missingFiles != null && !missingFiles.contains(fileName))
-					{
 						logMissingFile(fileName);
-					}
 				}
 			case "csv":
 				var delimeter:String = ",";
 				var quoted:Bool = true;
-				if (fileData != null && fileData.node.file.has.delimeter)
-				{
+
+				if (fileData?.node.file.has.delimeter)
 					delimeter = fileData.node.file.att.delimeter;
-				}
-				if (fileData != null && fileData.node.file.has.quoted)
-				{
+
+				if (fileData?.node.file.has.quoted)
 					quoted = (fileData.node.file.att.quoted == "true");
-				}
 
 				if (!StringUtil.isBlank(raw_data))
 				{
@@ -921,9 +822,7 @@ class FireTongue
 				else if (checkMissing)
 				{
 					if (missingFiles != null && !missingFiles.contains(fileName))
-					{
 						logMissingFile(fileName);
-					}
 				}
 			case "xml":
 				if (!checkVsDefault) // xml (ie font rules) don't need safety checks
@@ -935,37 +834,27 @@ class FireTongue
 
 						if (xml != null)
 						{
-							if (fileData != null && fileData.node.file.has.type)
-							{
+							if (fileData?.node.file.has.type)
 								fileType = fileData.node.file.att.type;
-							}
 							processXML(xml, fileID, fileType);
 						}
 						else
-						{
 							trace("ERROR: Couldn't parse XML file: " + fileName);
-						}
 					}
 					else if (checkMissing)
 					{
 						if (missingFiles != null && !missingFiles.contains(fileName))
-						{
 							logMissingFile(fileName);
-						}
 					}
 				}
 			case "png":
 				var asset = directory + loc + "/" + fileName;
 				if (loadImage(asset))
-				{
 					processPNG(asset, fileID, checkVsDefault);
-				}
 				else if (checkMissing)
 				{
 					if (missingFiles != null && !missingFiles.contains(fileName))
-					{
 						logMissingFile(fileName);
-					}
 				}
 		}
 		return fileName;
@@ -974,9 +863,7 @@ class FireTongue
 	private function loadImage(fname:String):Bool
 	{
 		if (getter.checkFile(fname))
-		{
 			return true;
-		}
 
 		#if debug
 		trace("ERROR: loadImage(" + fname + ") failed");
@@ -984,9 +871,7 @@ class FireTongue
 		if (checkMissing)
 		{
 			if (!missingFiles.contains(fname))
-			{
 				logMissingFile(fname);
-			}
 		}
 
 		return false;
@@ -1003,15 +888,13 @@ class FireTongue
 		listFiles = new Array<Fast>();
 
 		if (StringUtil.isBlank(index))
-		{
 			throw("Couldn't load index.xml!");
-		}
 		else
 		{
 			xml = new Fast(Xml.parse(index));
 
 			// Create a list of file metadata from the list in the index
-			if (xml != null && xml.hasNode.data && xml.node.data.hasNode.file)
+			if (xml?.hasNode.data && xml.node.data.hasNode.file)
 			{
 				for (fileNode in xml.node.data.nodes.file)
 				{
@@ -1020,22 +903,10 @@ class FireTongue
 			}
 		}
 
-		if (indexLocales == null)
-		{
-			indexLocales = new Map<String, Fast>();
-		}
-		if (indexNotes == null)
-		{
-			indexNotes = new Map<String, String>();
-		}
-		if (indexIcons == null)
-		{
-			indexIcons = new Map<String, String>();
-		}
-		if (indexImages == null)
-		{
-			indexImages = new Map<String, String>();
-		}
+		if (indexLocales == null) indexLocales = new Map<String, Fast>();
+		if (indexNotes == null) indexNotes = new Map<String, String>();
+		if (indexIcons == null) indexIcons = new Map<String, String>();
+		if (indexImages == null) indexImages = new Map<String, String>();
 
 		var id:String = "";
 
@@ -1050,38 +921,26 @@ class FireTongue
 			var flagAsset = directory + "_flags/" + id + ".png";
 
 			if (loadImage(iconAsset) || loadImage(flagAsset))
-			{
 				indexIcons.set(id, loadImage(iconAsset) ? iconAsset : flagAsset);
-			}
 			else
-			{
 				indexIcons.set(id, null);
-			}
 
 			var isDefault:Bool = false;
 
 			if (localeNode != null)
-			{
 				isDefault = localeNode.has.is_default && localeNode.att.is_default == "true";
-			}
 
 			if (isDefault)
-			{
 				defaultLocale = id;
-			}
 		}
 
 		// If default locale is not defined yet, make it American English
 		if (StringUtil.isBlank(defaultLocale))
-		{
 			defaultLocale = "en-US";
-		}
 
 		// If the current locale is not defined yet, make it the default
 		if (StringUtil.isBlank(locale))
-		{
 			locale = defaultLocale;
-		}
 
 		// Load and store all the translation notes
 		for (noteNode in xml.node.data.nodes.note)
@@ -1090,17 +949,10 @@ class FireTongue
 			for (textNode in noteNode.nodes.text)
 			{
 				var lid:String = textNode.att.id;
-				var larr:Array<String> = null;
-				if (lid.indexOf(",") != -1)
-				{
-					larr = lid.split(",");
-				}
-				else
-				{
-					larr = [lid];
-				}
+				var larr:Array<String> = (lid.contains(",")) ? lid.split(","): [lid];
 				var title:String = textNode.att.title;
 				var body:String = textNode.att.body;
+
 				for (eachLid in larr)
 				{
 					indexNotes.set(id + "_" + eachLid + "_title", title);
@@ -1113,9 +965,7 @@ class FireTongue
 	private function loadRootDirectory():Void
 	{
 		if (listFiles == null)
-		{
 			return;
-		}
 
 		var firstFile:Fast = listFiles[0];
 		var value:String = "";
@@ -1124,9 +974,8 @@ class FireTongue
 			return;
 
 		if (firstFile.hasNode.file && firstFile.node.file.has.value)
-		{
 			value = firstFile.node.file.att.value;
-		}
+
 		if (!StringUtil.isBlank(value))
 		{
 			var testText:Null<String> = null;
@@ -1138,6 +987,7 @@ class FireTongue
 			{
 				testText = null;
 			}
+
 			if (StringUtil.isBlank(testText))
 			{
 				#if debug
@@ -1148,9 +998,7 @@ class FireTongue
 				trace("--> going with: " + newLocale);
 				#end
 				if (!StringUtil.isBlank(newLocale))
-				{
 					locale = newLocale;
-				}
 			}
 		}
 	}
@@ -1171,32 +1019,24 @@ class FireTongue
 	{
 		var arr:Array<String> = str.split("-");
 		if (arr != null && arr.length == 2)
-		{
 			str = arr[0].toLowerCase() + "-" + arr[1].toUpperCase();
-		}
 		return str;
 	}
 
 	private function logMissingFile(fname:String):Void
 	{
 		if (missingFiles == null)
-		{
 			missingFiles = [];
-		}
 		missingFiles.push(fname);
 	}
 
 	private function logMissingFlag(id:String, flag:String):Void
 	{
 		if (missingFlags == null)
-		{
 			missingFlags = new Map<String, Array<String>>();
-		}
 
 		if (missingFlags.exists(id) == false)
-		{
 			missingFlags.set(id, new Array<String>());
-		}
 		var list:Array<String> = missingFlags.get(id);
 		list.push(flag);
 	}
@@ -1227,14 +1067,10 @@ class FireTongue
 					for (key in indexLocales.keys())
 					{
 						if (key.toUpperCase() == tempstr.toUpperCase())
-						{
 							loc = key;
-						}
 					}
 					if (StringUtil.isBlank(loc))
-					{
 						return getIndexString(str2, loc);
-					}
 				}
 			}
 		}
@@ -1253,9 +1089,7 @@ class FireTongue
 			if (checkMissing)
 			{
 				if (missingFiles != null && missingFiles.length == 0)
-				{
 					missingFiles = null;
-				}
 
 				var i:Int = 0;
 				if (missingFlags != null)
@@ -1265,9 +1099,7 @@ class FireTongue
 						i++;
 					}
 					if (i == 0)
-					{
 						missingFlags = null;
-					}
 				}
 			}
 
@@ -1333,9 +1165,7 @@ class FireTongue
 		var field_num:Int = csv.fields.length;
 
 		if (indexData.exists(id) == false)
-		{
 			indexData.set(id, new Map<String, String>()); // create the index for this id
-		}
 
 		var index:Null<Map<String, String>> = indexData.get(id);
 		var real_fields:Int = 1;
@@ -1347,9 +1177,7 @@ class FireTongue
 		{
 			var field:String = csv.fields[fieldi];
 			if (field != "comment")
-			{
 				real_fields++;
-			}
 		}
 
 		// Go through each row
@@ -1405,7 +1233,7 @@ class FireTongue
 
 	private function processFonts(xml:Fast):Void
 	{
-		if (xml != null && xml.hasNode.data && xml.node.data.hasNode.font)
+		if (xml?.hasNode.data && xml.node.data.hasNode.font)
 		{
 			for (fontNode in xml.node.data.nodes.font)
 			{
@@ -1424,9 +1252,7 @@ class FireTongue
 	private function processAndroidStringResource(xml:Fast, id:String):Void
 	{
 		if (indexData.exists(id) == false)
-		{
 			indexData.set(id, new Map<String, String>()); // create the index for this id
-		}
 
 		var index:Null<Map<String, String>> = indexData.get(id);
 
@@ -1435,7 +1261,7 @@ class FireTongue
 			return;
 		}
 
-		if (xml != null && xml.hasNode.resources && xml.node.resources.hasNode.string)
+		if (xml?.hasNode.resources && xml.node.resources.hasNode.string)
 		{
 			for (strings in xml.node.resources.nodes.string)
 			{
@@ -1476,7 +1302,7 @@ class FireTongue
 		// Replace common Android wrappers
 		return Replace.flags(text,
 			["\\@", "\\?", "\\n", "\\t", "\\'", '\\"'],
-			["@",   "?",   "\n",  "\t",  "'",   '"']
+			["@", "?", "\n", "\t", "'", '"']
 		);
 	}
 
@@ -1530,9 +1356,7 @@ class FireTongue
 			flag = str.substring(start + 5, end); // cut off the redirection and the brackets
 
 			if (StringUtil.isBlank(flag))
-			{
 				return null;
-			}
 
 			if (index.exists(flag))
 			{
@@ -1543,13 +1367,11 @@ class FireTongue
 					// If we have whole-line redirects as the targets for our section redirect, we need to resolve those
 					// completely before we substitute them into the parent string. If they contain further sectional redirects,
 					// those will be caught & processed later
-					while (new_str.indexOf("<RE>") != -1 && new_str.indexOf("<RE>[") == -1)
+					while (new_str.contains("<RE>") && new_str.indexOf("<RE>[") == -1)
 					{
 						var new_str_redirect = redirectLine(index, new_str);
 						if (new_str_redirect != null)
-						{
 							new_str = new_str_redirect;
-						}
 					}
 
 					str = doReplace(str, match, new_str);
@@ -1563,10 +1385,10 @@ class FireTongue
 	private function redirectLine(index:Map<String, String>, str:String):Null<String>
 	{
 		str = doReplace(str, "<RE>", ""); // cut out the redirect
+
 		if (index.exists(str))
-		{
 			return index.get(str); // look it up again
-		}
+
 		return null;
 	}
 
@@ -1574,9 +1396,7 @@ class FireTongue
 	{
 		// if we don't have a list of files, we need to process the index first
 		if (listFiles == null)
-		{
 			loadIndex();
-		}
 
 		// we need new ones of these no matter what:
 		indexData = new Map<String, Map<String, String>>();
@@ -1590,10 +1410,8 @@ class FireTongue
 		for (fileNode in listFiles)
 		{
 			var value:String = "";
-			if (fileNode.hasNode.file && fileNode.node.file.has.value)
-			{
+			if (fileNode?.hasNode.file && fileNode.node.file.has.value)
 				value = fileNode.node.file.att.value;
-			}
 
 			if (!StringUtil.isBlank(value))
 			{
@@ -1615,13 +1433,9 @@ class FireTongue
 		}
 
 		if (asynchMethod != null)
-		{
 			asynchMethod(tasks);
-		}
 		else
-		{
 			doTasks(tasks);
-		}
 	}
 
 	private function stringDiff(a:String, b:String, caseSensitive:Bool = true):Float
@@ -1648,15 +1462,14 @@ class FireTongue
 		{
 			var char_a:String = a.charAt(i);
 			var char_b:String = "";
+
 			if (b.length > i)
-			{
 				char_b = b.charAt(i);
-			}
+
 			var diff:Int = 0;
 			if (char_a != char_b)
-			{
 				diff = Std.int(Math.abs(StringTools.fastCodeAt(char_a, 0) - StringTools.fastCodeAt(char_b, 0)));
-			}
+
 			totalDiff += diff * weight;
 			weight = Std.int(weight / 10);
 		}
@@ -1670,22 +1483,18 @@ class FireTongue
 		var last:Null<String> = null;
 
 		// keep processing until no redirection tokens are detected, or the failsafe is tripped
-		while (str != null && str.indexOf("<RE>") != -1 && failsafe > 0)
+		while (str?.contains("<RE>") && failsafe > 0)
 		{
 			last = str;
 
 			var sectionStart = str.indexOf("<RE>[");
 			var sectionEnd = str.indexOf("]");
+
+			// replace the portion inside a redirect section token
 			if (sectionStart != -1 && sectionEnd != -1 && sectionEnd > sectionStart)
-			{
-				// replace the portion inside a redirect section token
 				str = redirectSection(sectionStart, sectionEnd, index, str);
-			}
-			else
-			{
-				// treat it like a whole-line redirect
+			else // treat it like a whole-line redirect
 				str = redirectLine(index, str);
-			}
 			failsafe--;
 		}
 		if (failsafe <= 0)
@@ -1695,18 +1504,15 @@ class FireTongue
 		}
 
 		if (StringUtil.isBlank(str) && !StringUtil.isBlank(last))
-		{
 			str = last;
-		}
+
 		return str;
 	}
 
 	private function writeIndex(index:Map<String, String>, flag:String, value:String, id:String, checkVsDefault:Bool = false):Void
 	{
 		if (StringUtil.isBlank(flag))
-		{
 			return;
-		}
 
 		if (checkVsDefault && checkMissing)
 		{
@@ -1715,16 +1521,11 @@ class FireTongue
 			{
 				logMissingFlag(id, flag);
 				if (replaceMissing)
-				{
 					index.set(flag, value);
-				}
 			}
 		}
-		else
-		{
-			// just store the flag/translation pair
+		else // just store the flag/translation pair
 			index.set(flag, value);
-		}
 	}
 }
 
@@ -1742,7 +1543,8 @@ abstract IndexString(String) from String to String
 	var LanguageRegionNative = "$LANGUAGE_REGION_NATIVE";
 }
 
-#if (haxe >= "4.0.0") enum #else @:enum #end Framework
+#if (haxe >= "4.0.0") enum #else @:enum #end
+Framework
 {
 	VanillaSys;
 	OPENFL;
