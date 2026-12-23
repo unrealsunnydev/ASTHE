@@ -7,14 +7,15 @@
 package util;
 
 import util.formatter.HexFormatter;
+
 #if flixel
 import flixel.util.FlxStringUtil;
 #end
+
 import StringBuf;
+import haxe.Rest;
 
 using StringTools;
-
-import haxe.Rest;
 
 /**
 	Contains tools for string manipulation and formatting
@@ -86,7 +87,7 @@ class StringUtil {
 
 		Usage example:
 		```haxe
-		trace(StringUtil.format("I have {0} years old.", [5752]));
+		trace(StringUtil.format("My name is {0} and I have {1} years old.", "Garnet", 5752));
 		// Return: I have 5752 years old.
 
 
@@ -137,10 +138,11 @@ class StringUtil {
 				modArg = content.substr(modifier + 2).trim();
 			}
 			// Commenting this thing because it breaks the whole game lol
-/*			if (str.substr(str.indexOf("{") + 1, 1) != "0") {
+			/*
+			if (str.substr(str.indexOf("{") + 1, 1) != "0") {
 				throw new haxe.Exception("Out of bounds! You're trying to access an index that doesn't exists.");
 			}
-*/
+			*/
 
 			// Polymorphism: Add all formatters here to return the formatted string!
 			var formatter:StringFormatter = switch(modKey.toUpperCase()) {
@@ -198,7 +200,9 @@ class StringUtil {
 	inline public static function hexFloat(n:Float, ?digits:Int):String {
 		var s = "";
 
-		#if !js
+		#if js
+		s = untyped Math.trunc(v).toString(16).toUpperCase();
+		#else
 		var v = n;
 
 		do {
@@ -206,8 +210,6 @@ class StringUtil {
 			s = "0123456789ABCDEF".charAt(digit) + s;
 			v = Math.floor(v / 16);
 		} while (v > 0);
-		#else
-		s = untyped Math.trunc(v).toString(16).toUpperCase();
 		#end
 
 		if (digits != null #if js && js.Syntax.typeof(digits) != "undefined" #end)
