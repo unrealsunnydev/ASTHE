@@ -1,0 +1,56 @@
+name: "Build for Windows"
+on:
+  workflow_call:
+    inputs:
+      build-type:
+        type: choice
+        required: true
+        default: 'debug'
+        options:
+          - debug
+          - release
+          - final
+
+jobs:
+  build:
+    name: "Build"
+    permissions: write-all
+    strategy:
+      fail-fast: false
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Install Dependencies"
+        uses: ./.github/actions/install.yml
+      - name: "Build the Game (Release)"
+        if: ${{ github.event.inputs.build-type == 'release' }}
+        run: haxelib run lime build cpp
+      - name: "Build the Game (Debug)"
+        if: ${{ github.event.inputs.build-type == 'debug' || github.event.inputs.build-type == '' }}
+        run: haxelib run lime build cpp -debug
+      - name: "Build the Game (Final)"
+        if: ${{ github.event.inputs.build-type == 'final'}}
+        run: haxelib run lime build cpp -final
+      - name: "Call upload action - Release"
+        if: ${{ github.event.inputs.build-type == 'final'}}
+        uses: ./.github/actions/upload.yml
+        with:
+          path: "export/release/windows/bin"
+          build-type: "Release"
+          os: windows
+          os-name: Windows
+      - name: "Call upload action - Debug"
+        if: ${{ github.event.inputs.build-type == 'debug' || github.event.inputs.build-type == ''}}
+        uses: ./.github/actions/upload.yml
+        with:
+          path: "export/debug/windows/bin"
+          build-type: "Debug"
+          os: windows
+          os-name: Windows
+      - name: "Call upload action - Final"
+        if: ${{ github.event.inputs.build-type == 'final'}}
+        uses: ./.github/actions/upload.yml
+        with:
+          path: "export/final/windows/bin"
+          build-type: "Final"
+          os: windows
+          os-name: Windows

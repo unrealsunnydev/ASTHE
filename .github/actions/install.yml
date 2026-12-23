@@ -1,0 +1,22 @@
+name: Install
+description: Checkouts the repo, installs Haxe and dependencies
+
+runs:
+  using: composite
+  steps:
+    - name: "Checkout Repo"
+      uses: actions/checkout@v5
+    - name: "Setup Haxe 4.3.7"
+      uses: krdlab/setup-haxe@v2
+      with:
+          haxe-version: "4.3.7"
+    - name: "Define HAXEPATH env var" # why
+      shell: pwsh
+      run: |
+        $p = [System.IO.Path]::GetDirectoryName("$env:HAXE_STD_PATH")
+        echo "HAXEPATH=$p" >> $env:GITHUB_ENV
+    - name: "Install Dependencies"
+      run: |
+        haxelib --global install hmm --quiet
+        haxelib --global run hmm setup
+        haxelib --global run hmm install
