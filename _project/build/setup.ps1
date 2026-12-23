@@ -32,9 +32,8 @@ param(
 	[switch]$Transcript
 )
 
-Import-LocalizedData -BindingVariable 'Msg' `
-	-BaseDirectory (Join-Path -Path ".." -ChildPath "locales") -ErrorAction SilentlyContinue
-Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'util.ps1')
+Import-LocalizedData -BindingVariable 'Msg' -BaseDirectory "$PSScriptRoot/locales" -ErrorAction SilentlyContinue
+Import-Module -Path './util.psm1'
 
 # Change the title of the windows
 $Host.UI.RawUI.WindowTitle = $Msg['Menu'].Title

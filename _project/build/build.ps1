@@ -22,9 +22,8 @@ param(
 )
 
 # Import translations folders if available
-Import-LocalizedData -BindingVariable 'Msg' -ErrorAction Stop
-
-Import-Module (Join-Path -Path "$PSScriptRoot" -ChildPath 'util.ps1')
+Import-LocalizedData -BindingVariable 'Msg' -BaseDirectory "$PSScriptRoot/locales" -ErrorAction Stop
+Import-Module -Path './util.psm1'
 
 $Host.UI.RawUI.WindowTitle = $Msg.Title
 Clear-Host

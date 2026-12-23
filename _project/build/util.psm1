@@ -55,3 +55,5 @@ function Set-Pause {
 		[void][System.Console]::ReadKey($true)
 	}
 }
+
+Export-Function Write-Path,Set-Pause
