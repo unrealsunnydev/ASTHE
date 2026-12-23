@@ -1,0 +1,33 @@
+name: Main
+on:
+  workflow_dispatch:
+    inputs:
+      build-type:
+        type: choice
+        default: 'debug'
+        required: true
+        options:
+          - release
+          - debug
+          - final
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    name: Build
+    runs-on: windows-latest
+    permissions: write-all
+    steps:
+      - name: Call Windows workflow
+        uses: "./.github/workflows/build-windows.yml"
+        with:
+          build-type: ${{ github.event.inputs.build-type || 'debug' }}
+      - name: Call Linux workflow
+        uses: "./.github/workflows/build-linux.yml"
+        with:
+          build-type: ${{ github.event.inputs.build-type || 'debug' }}
+      - name: Call macOS workflow
+        uses: "./.github/workflows/build-macos.yml"
+        with:
+          build-type: ${{ github.event.inputs.build-type || 'debug' }}

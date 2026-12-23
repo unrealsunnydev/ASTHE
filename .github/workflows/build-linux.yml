@@ -3,13 +3,9 @@ on:
   workflow_call:
     inputs:
       build-type:
-        type: choice
+        type: string
         required: true
         default: 'debug'
-        options:
-          - debug
-          - release
-          - final
 
 jobs:
   build:
@@ -22,16 +18,16 @@ jobs:
       - name: "Install Dependencies"
         uses: ./.github/actions/install.yml
       - name: "Build the Game (Release)"
-        if: ${{ github.event.inputs.build-type == 'release' }}
+        if: ${{github.event.inputs.build-type == 'release'}}
         run: haxelib run lime build cpp
       - name: "Build the Game (Debug)"
-        if: ${{ github.event.inputs.build-type == 'debug' || github.event.inputs.build-type == '' }}
+        if: ${{github.event.inputs.build-type == 'debug'}}
         run: haxelib run lime build cpp -debug
       - name: "Build the Game (Final)"
-        if: ${{ github.event.inputs.build-type == 'final'}}
+        if: ${{github.event.inputs.build-type == 'final'}}
         run: haxelib run lime build cpp -final
       - name: "Call upload action - Release"
-        if: ${{ github.event.inputs.build-type == 'final'}}
+        if: ${{github.event.inputs.build-type == 'final'}}
         uses: ./.github/actions/upload.yml
         with:
           path: "export/release/linux/bin"
@@ -39,7 +35,7 @@ jobs:
           os: linux
           os-name: Linux
       - name: "Call upload action - Debug"
-        if: ${{ github.event.inputs.build-type == 'debug' || github.event.inputs.build-type == ''}}
+        if: ${{github.event.inputs.build-type == 'debug'}}
         uses: ./.github/actions/upload.yml
         with:
           path: "export/debug/linux/bin"
@@ -47,7 +43,7 @@ jobs:
           os: linux
           os-name: Linux
       - name: "Call upload action - Final"
-        if: ${{ github.event.inputs.build-type == 'final'}}
+        if: ${{github.event.inputs.build-type == 'final'}}
         uses: ./.github/actions/upload.yml
         with:
           path: "export/final/linux/bin"
