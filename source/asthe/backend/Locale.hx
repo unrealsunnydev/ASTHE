@@ -2,6 +2,8 @@ package asthe.backend;
 
 import firetongue.FireTongue;
 
+import haxe.Rest;
+
 using util.StringUtil;
 
 /**
@@ -27,7 +29,7 @@ class Locale {
 			str = tongue.get(formatKey(key), context, true);
 
 			if (!ArrayUtil.isBlank(values)) {
-				str = str.format(values);
+				str = str.format(...values);
 
 				if (str == formatKey(key)) {
 					trace("Context '{0}' has a file with missing flags! ({1})".warn(), context, key);

@@ -3,8 +3,9 @@ package;
 import flixel.FlxGame;
 import firetongue.FireTongue;
 import openfl.display.Sprite;
-
 import openfl.events.UncaughtErrorEvent;
+
+import haxe.Rest;
 
 class Main extends Sprite {
 	public var GAME:Dynamic = {
@@ -25,7 +26,7 @@ class Main extends Sprite {
 
 			var pstr = '[${infos.className}::${infos.methodName}:${infos.lineNumber}]';
 			if (infos.customParams != null)
-				str = str.format(infos.customParams);
+				str = str.format(...(infos.customParams));
 
 			return pstr + " " + str;
 		}
