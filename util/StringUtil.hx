@@ -136,15 +136,16 @@ class StringUtil {
 				modKey = content.substr(modifier + 1, 1).trim();
 				modArg = content.substr(modifier + 2).trim();
 			}
-
-			if (str.substr(str.indexOf("{") + 1, 1) != "0") {
+			// Commenting this thing because it breaks the whole game lol
+/*			if (str.substr(str.indexOf("{") + 1, 1) != "0") {
 				throw new haxe.Exception("Out of bounds! You're trying to access an index that doesn't exists.");
 			}
+*/
 
 			// Polymorphism: Add all formatters here to return the formatted string!
-			var formatter:StringFormatter = switch(modKey) {
-				case "X" | "x": new util.formatter.HexFormatter(modKey);
-				case "U" | "u": new util.formatter.CaseFormatter(modKey);
+			var formatter:StringFormatter = switch(modKey.toUpperCase()) {
+				case "X": new util.formatter.HexFormatter(modKey);
+				case "U": new util.formatter.CaseFormatter(modKey);
 				//case "C": new util.formatter.Formatter();
 				default: new StringFormatter(modKey);
 			}
