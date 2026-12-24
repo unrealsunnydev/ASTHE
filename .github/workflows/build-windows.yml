@@ -13,38 +13,40 @@ jobs:
     permissions: write-all
     strategy:
       fail-fast: false
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
+      - name: "Checkout Repo"
+        uses: actions/checkout@v5
       - name: "Install Dependencies"
-        uses: ./.github/actions/install.yml
+        uses: ./.github/actions/install
       - name: "Build the Game (Release)"
-        if: ${{github.event.inputs.build-type == 'release'}}
+        if: ${{inputs.build-type == 'release'}}
         run: haxelib run lime build cpp
-      - name: "Build the Game (Debug)"
-        if: ${{github.event.inputs.build-type == 'debug'}}
-        run: haxelib run lime build cpp -debug
-      - name: "Build the Game (Final)"
-        if: ${{github.event.inputs.build-type == 'final'}}
-        run: haxelib run lime build cpp -final
       - name: "Call upload action - Release"
-        if: ${{github.event.inputs.build-type == 'final'}}
-        uses: ./.github/actions/upload.yml
+        if: ${{inputs.build-type == 'final'}}
+        uses: ./.github/actions/upload
         with:
           path: "export/release/windows/bin"
           build-type: "Release"
           os: windows
           os-name: Windows
+      - name: "Build the Game (Debug)"
+        if: ${{inputs.build-type == 'debug'}}
+        run: haxelib run lime build cpp -debug
       - name: "Call upload action - Debug"
-        if: ${{github.event.inputs.build-type == 'debug'}}
-        uses: ./.github/actions/upload.yml
+        if: ${{inputs.build-type == 'debug'}}
+        uses: ./.github/actions/upload
         with:
           path: "export/debug/windows/bin"
           build-type: "Debug"
           os: windows
           os-name: Windows
+      - name: "Build the Game (Final)"
+        if: ${{inputs.build-type == 'final'}}
+        run: haxelib run lime build cpp -final
       - name: "Call upload action - Final"
-        if: ${{github.event.inputs.build-type == 'final'}}
-        uses: ./.github/actions/upload.yml
+        if: ${{inputs.build-type == 'final'}}
+        uses: ./.github/actions/upload
         with:
           path: "export/final/windows/bin"
           build-type: "Final"

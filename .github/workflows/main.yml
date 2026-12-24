@@ -12,22 +12,28 @@ on:
           - final
   push:
     branches: [main]
-
 jobs:
-  build:
-    name: Build
-    runs-on: windows-latest
-    permissions: write-all
-    steps:
-      - name: Call Windows workflow
-        uses: "./.github/workflows/build-windows.yml"
-        with:
-          build-type: ${{ github.event.inputs.build-type || 'debug' }}
-      - name: Call Linux workflow
-        uses: "./.github/workflows/build-linux.yml"
-        with:
-          build-type: ${{ github.event.inputs.build-type || 'debug' }}
-      - name: Call macOS workflow
-        uses: "./.github/workflows/build-macos.yml"
-        with:
-          build-type: ${{ github.event.inputs.build-type || 'debug' }}
+  build-win:
+    name: Build - Windows
+    permissions:
+      contents: read
+      actions: write
+    uses: "./.github/workflows/build-windows.yml"
+    with:
+      build-type: ${{ github.event.inputs.build-type || 'debug' }}
+  build-linux:
+    name: Build - Linux
+    permissions:
+      contents: read
+      actions: write
+    uses: "./.github/workflows/build-linux.yml"
+    with:
+      build-type: ${{ github.event.inputs.build-type || 'debug' }}
+  build-macos:
+    name: Build - MacOS
+    permissions:
+      contents: read
+      actions: write
+    uses: "./.github/workflows/build-macos.yml"
+    with:
+      build-type: ${{ github.event.inputs.build-type || 'debug' }}

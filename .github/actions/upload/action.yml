@@ -1,0 +1,20 @@
+name: Upload artifacts
+description: Uploads a ready build.
+inputs:
+  path:
+    required: true
+  os-name:
+    required: true
+  os:
+    required: true
+  build-type:
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: "Upload Build Artifacts (${{inputs.build-type}})"
+      uses: actions/upload-artifact@v6
+      with:
+        name: 'ASTHE (${{inputs.build-type}}) - ${{inputs.os-name}}'
+        path: '${{inputs.path}}'
