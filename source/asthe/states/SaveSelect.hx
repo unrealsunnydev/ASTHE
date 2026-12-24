@@ -135,9 +135,7 @@ class SaveSelect extends StateManager {
 				var name = char.substring(ind + 1, char.length - 5);
 
 				// We don't need to add that name again
-				if (charList.contains(name))
-					continue;
-				else {
+				if (!charList.contains(name)) {
 					trace("Added char: " + name);
 					charList.push(name);
 				}
@@ -162,11 +160,11 @@ class SaveSelect extends StateManager {
 			return;
 		}
 
-		selectSave.setPosition  (member.x, member.y);
-		arrow1.setPosition      (selectSave.x + (member.width / 2), member.y + 14);
-		arrow2.setPosition      (selectSave.x + (member.width / 2), member.y + 65);
-		arrow3.setPosition      (selectSave.x + (member.width / 2), arrow1.y + 18);
-		arrow4.setPosition      (selectSave.x + (member.width / 2), arrow2.y + 30);
+		selectSave.setPosition(member.x, member.y);
+		arrow1.setPosition(selectSave.x + (member.width / 2), member.y + 14);
+		arrow2.setPosition(selectSave.x + (member.width / 2), member.y + 65);
+		arrow3.setPosition(selectSave.x + (member.width / 2), arrow1.y + 18);
+		arrow4.setPosition(selectSave.x + (member.width / 2), arrow2.y + 30);
 
 		camFollow.setPosition(selectSave.x + (selectSave.width / 2), selectSave.y + (selectSave.height / 2));
 	}
@@ -185,7 +183,7 @@ class SaveSelect extends StateManager {
 		saveGroup.members[curSlot].character.loadGraphic("menus/saveSelect/characters/" + charList[curChar]);
 	}
 
-	static function getSaveState(slot:Int):SaveState {
+	function getSaveState(slot:Int):SaveState {
 		if (!ClientPrefs.slotExists(slot)) return New;
 		else if (ClientPrefs.loadSlotData(slot).clear) return Clear;
 		return InProgress;
