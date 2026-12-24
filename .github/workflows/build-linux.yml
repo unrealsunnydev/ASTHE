@@ -10,7 +10,6 @@ on:
 jobs:
   build:
     name: "Build"
-    permissions: write-all
     strategy:
       fail-fast: false
     runs-on: ubuntu-latest
@@ -29,7 +28,7 @@ jobs:
         if: ${{inputs.build-type == 'final'}}
         run: haxelib run lime build cpp -final
       - name: "Call upload action - Release"
-        if: ${{inputs.build-type == 'final'}}
+        if: ${{inputs.build-type == 'release'}}
         uses: ./.github/actions/upload
         with:
           path: "export/release/linux/bin"

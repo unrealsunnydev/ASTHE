@@ -6,11 +6,9 @@ on:
         type: string
         required: true
         default: 'debug'
-
 jobs:
   build:
     name: "Build"
-    permissions: write-all
     strategy:
       fail-fast: false
     runs-on: windows-latest
@@ -23,7 +21,7 @@ jobs:
         if: ${{inputs.build-type == 'release'}}
         run: haxelib run lime build cpp
       - name: "Call upload action - Release"
-        if: ${{inputs.build-type == 'final'}}
+        if: ${{inputs.build-type == 'release'}}
         uses: ./.github/actions/upload
         with:
           path: "export/release/windows/bin"
