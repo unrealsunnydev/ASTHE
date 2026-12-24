@@ -1,38 +1,48 @@
 {
-  "name": "Sonic",
-  "hasSuper": true,
-  "continues": {
-    "id": "continue",
-    "animated": true,
-    "width": 16,
-    "height": 23
+  "name":"Sonic",
+  "hasSuper":true,
+  "continues":{
+    "id":"continue",
+    "animated":true,
+    "width":16,
+    "height":23
   },
-  "palettes": {
-    "normal": ["#242490", "#2448D8", "#6C6CFC", "#6C6CFC"],
-    "super": ["#E0E000", "#E0E060", "#E0E0A0", "#E0E0E0"]
+  "palettes":{
+    "normal":["#242490","#2448D8","#6C6CFC","#6C6CFC"],
+    "super":["#E0E000","#E0E060","#E0E0A0","#E0E0E0"]
   },
-  "animations": [
-    { "name": "ANI_STOPPED", "prefix": "Stopped", "offset": [-16,-20] },
-    { "name": "ANI_WAITING", "prefix": "Waiting", "loop": true, "offset": [-16,-20], "indices": [0,0,1,1,1,1,2,2,2,3,3,3,2,2,2,3,3,3,2,2,2,3,3,3,2,2,2,3,3,3,2,2,2,4,4,4,4,4,4,4,4,4,4,2,2,2] },
-    { "name": "ANI_LOOK_UP", "prefix": "LookUp", "offset": [-16,-20], "fps": 30 },
-    { "name": "ANI_LOOK_DOWN", "prefix": "LookDown", "fps": 30 },
-    { "name": "ANI_WALKING", "prefix": "Walking", "loop": true, "fps": 30 },
-    { "name": "ANI_RUNNING", "prefix": "Running", "loop": true, "fps": 20 },
-    { "name": "ANI_SKIDDING", "prefix": "Skidding" },
-    { "name": "ANI_FLAILING_1", "prefix": "Flailing 10", "loop": true, "indices": [0,1,2,1] },
-    { "name": "ANI_SPINDASH", "prefix": "Spindash", "loop": true, "indices": [0,1,0,2,0,3,0,4,0,5] },
-    { "name": "ANI_CONTINUE","prefix": "Bored","loop": true,"fps": 60,"indices": [1,2]},
-    { "name": "ANI_CONTINUE_UP","prefix": "ContinueUp","loop": true,"fps": 60,"indices": [1,2]},
-    { "name": "ANI_CONTINUE_UP-loop","prefix": "ContinueUp","loop": true,"fps": 60,"indices": [2]},
-    { "name": "ANI_SUPER_TRANSFORM","prefix": "SuperTransform","fps": 60,"indices": [0,1,2,3]},
-    { "name": "ANI_SUPER_TRANSFORM-loop","prefix": "SuperTransform","loop": true,"fps": 80,"indices": [4,5,6]},
-    { "name": "ANI_CD_TWIRL", "prefix": "CdTwirl", "loop": true, "fps": 60 },
-    { "name": "ANI_HANG_MOVE", "prefix": "HangMove" }
-  ],
-  "extraAnimations": [
-    {"name": "ANI_SUPER_PEEL_OUT","displayName": "Super Peel Out","prefix": "SuperPeelOut","loop": true},
-    {"name": "ANI_DROPDASH","displayName": "Drop Dash","prefix": "DropDash","offset": [-10,0], "fps": 27, "loop": true, "indices": [0,2,1,3,0,4,1,5]},
-    {"name": "ANI_BETA_DASH0","displayName": "BetaDash 0","prefix": "BetaDash 10","loop": true,"fps": 80},
-    {"name": "ANI_BETA_DASH1","displayName": "BetaDash 1","prefix": "BetaDash 20","loop": true,"fps": 128}
+  "animations":[
+    {"name":"STOPPED","prefix":"Stopped","offset":[-16,-20] },
+    {"name":"WAITING","prefix":"Waiting","loop":true, "offset":[-16,-20], "indices":[0,0,1,1,1,1,2,2,2,3,3,3,2,2,2,3,3,3,2,2,2,3,3,3,2,2,2,3,3,3,2,2,2,4,4,4,4,4,4,4,4,4,4,2,2,2] },
+    {"name":"LOOK_UP","prefix":"LookUp","offset":[-16,-20], "fps":30 },
+    {"name":"LOOK_DOWN","prefix":"LookDown","fps":30 },
+    {"name":"WALKING","prefix":"Walking","loop":true, "fps":80 },
+    {"name":"RUNNING","prefix":"Running","loop":true, "fps":30 },
+    {"name":"SKIDDING","prefix":"Skidding" },
+    {"name":"FLAILING_1","prefix":"Flailing 10","loop":true, "indices":[0,1,2,1] },
+    {"name":"FLAILING_2","prefix":"Flailing 20","loop":true },
+    {"name":"FLAILING_3","prefix":"Flailing 30","loop":true },
+    {"name":"SPINDASH","prefix":"Spindash","loop":true, "indices":[0,1,0,2,0,3,0,4,0,5] },
+    {"name":"JUMPING","prefix":"Jumnping","loop":true, "indices":[0,1,0,2,0,3,0,4] },
+    {"name":"ROLLING","prefix":"Jumnping","loop":true, "indices":[0,1,0,2,0,3,0,4] },
+    {"name":"ROLLING","prefix":"Jumnping","loop":true, "indices":[0,1,0,2,0,3,0,4] },
+    {"name":"DYING","prefix":"Dying"},
+    {"name":"DROWNING","prefix":"Drowning"},
+    {"name":"FAN_ROTATE","prefix":"FanRotate"},
+    {"name":"GRABBED","prefix":"Grabbed"},
+    {"name":"HURT","prefix":"Hurt"},
+    {"name":"TWIRL_H","prefix":"TwirlH"},
+    {"name":"WATER_SLIDE","prefix":"WaterSlide"},
+    {"name":"CONTINUE_UP","prefix":"ContinueUp","loop":true,"fps":60,"indices":[1,2]},
+    {"name":"CONTINUE_UP-loop","prefix":"ContinueUp","loop":true,"fps":60,"indices":[2]},
+    {"name":"SUPER_TRANSFORM","prefix":"SuperTransform","fps":60,"indices":[0,1,2,3]},
+    {"name":"SUPER_TRANSFORM-loop","prefix":"SuperTransform","loop":true,"fps":80,"indices":[4,5,6]},
+    {"name":"HANG_MOVE","prefix":"HangMove" },
+    {"name":"HANGING","prefix":"Hanging"},
+    {"name":"SUPER_PEEL_OUT","displayName":"Super Peel Out","prefix":"SuperPeelOut","loop":true},
+    {"name":"CD_TWIRL","prefix":"CdTwirl","loop":true, "fps":60 },
+    {"name":"DROPDASH","displayName":"Drop Dash","prefix":"DropDash","offset":[-10,0], "fps":27, "loop":true, "indices":[0,2,1,3,0,4,1,5]},
+    {"name":"BETA_DASH0","displayName":"BetaDash 0","prefix":"Running","loop":true, "fps":30 },
+    {"name":"BETA_DASH1","displayName":"BetaDash 1","prefix":"BetaDash0","loop":true,"fps":128 }
   ]
 }

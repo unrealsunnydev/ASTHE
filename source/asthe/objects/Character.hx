@@ -26,8 +26,6 @@ class Character extends AstheSprite {
 	public var current:String = Constants.DEFAULT_CHARACTER;
 
 	public var json:asthe.data.CharacterData;
-	private static var exAnim:Dynamic = {}; // Data store for new animations
-
 	private static var sheets:Map<String, FlxAtlasFrames> = new Map();
 
 	// Game
@@ -43,11 +41,11 @@ class Character extends AstheSprite {
 	**/
 	public var state:StateList;
 	public var isSuper:Bool = false;
-	public var JUMP_SPEED:Int      = -450;
-	public var GRAVITY:Int         =  980;
-	public var ACCELERATION:Int    =  600;
-	public var DESACCELERATION:Int =  400; // Drag value
-	public var MAX_SPEED:Int       =  300;
+	public var JUMP_SPEED:Int = -450;
+	public var GRAVITY:Int = 980;
+	public var ACCELERATION:Int =  200;
+	public var DESACCELERATION:Int =  200; // Drag value
+	public var MAX_SPEED:Int =  300;
 
 	public function new(x:Float, y:Float, ?char:String) {
 		super(x, y);
@@ -82,12 +80,6 @@ class Character extends AstheSprite {
 			log('Character not found, using default (${Constants.DEFAULT_CHARACTER})'.warn());
 		}
 
-		if (Reflect.hasField(json, "extraAnimations"))
-			for (extra in json.extraAnimations){
-				if (extra != null && !(extra.name).isBlank())
-					addAnim(extra.name);
-			}
-
 		loadAnimations();
 		var palette:Array<String> = json.palettes?.normal;
 		if (ArrayUtil.isBlank(palette) || palette.length < 4) {
@@ -104,20 +96,21 @@ class Character extends AstheSprite {
 	}
 
 	function loadAnimations():Void {
-		frames = Paths.getSparrowAtlas('characters/$current/main');
+		frames = Paths.getSparrowAtlas('characters/${json?.name ?? current.capitalize()}/main');
 
 		var anims = json.animations;
 		if (!ArrayUtil.isBlank(anims)) {
 			for (anim in anims) {
-				var animName   = ((anim.name).trim() ?? ""),
+				var animName = ((anim.name).trim() ?? ""),
 					animPrefix = ((anim.prefix).trim() ?? animName),
-					animFPS    = anim.fps ?? 30,
-					animLoop   = anim.loop ?? false;
+					animFPS = anim.fps ?? 30,
+					animLoop = anim.loop ?? false;
 
 				if (animName.endsWith("-loop")) {
 					animLoop = true;
 				}
 
+				trace("Loaded ani: " + anim);
 				if (!ArrayUtil.isBlank(anim.indices))
 					animation.addByIndices(animName, animPrefix, anim.indices, "", animFPS, animLoop);
 				else
@@ -126,18 +119,8 @@ class Character extends AstheSprite {
 		}
 	}
 
-	public function playAnim(name:asthe.data.CharacterAnimation.AnimList, force:Bool = false, reversed:Bool = false, frame:Int = 0) {
+	public function playAnim(name:String, force:Bool = false, reversed:Bool = false, frame:Int = 0) {
 		animation.play(name, force, reversed, frame);
-	}
-
-	/**
-		Adds an animation to the list
-		@param name Name of this animation (Prefered style: `ANI_ANIMATION`, e.g. `ANI_ROLLING`)
-		@type Void
-	**/
-	public function addAnim(name:String):Void {
-		Reflect.setField(exAnim, name, name);
-		log('Added animation to the list. ($name)');
 	}
 
 	/**
@@ -146,9 +129,8 @@ class Character extends AstheSprite {
 		@return Bool
 	**/
 	public function animExists(name:String):Bool {
-		if (Reflect.hasField(exAnim, name) || !name.isBlank()) {
-			var nameN:String = Std.string(Reflect.field(exAnim, name) ?? name);
-			return ((!nameN.isBlank()) && animation.getByName(nameN) != null);
+		if (!name.isBlank()) {
+			return (animation.getByName(name) != null);
 		}
 
 		log("Animation ".warn() + name + " doesn't exists in the list!");
@@ -159,7 +141,7 @@ class Character extends AstheSprite {
 	override public function kill() {
 		velocity.x = 0;
 		velocity.y = -0x68000;
-		playAnim("ANI_DYING");
+		playAnim("DYING");
 
 		AstheSound.playSound("Hurt");
 	}
@@ -170,6 +152,7 @@ class Character extends AstheSprite {
 	public function updateMoves() {
 		if (controls.LEFT_P || controls.RIGHT_P) {
 			acceleration.x = (controls.LEFT_P) ? -ACCELERATION : ACCELERATION;
+			drag.x = DESACCELERATION;
 			state = WALKING;
 		}
 		else {
@@ -178,7 +161,7 @@ class Character extends AstheSprite {
 		}
 
 		// In PlayState, make action buttons act like jump buttons
-		if (controls.JUMP || controls.BACK) {
+		if (controls.JUMP || controls.BACK || controls.ACCEPT) {
 			jump();
 		}
 	}
@@ -188,30 +171,23 @@ class Character extends AstheSprite {
 		@param e Elapsed FlxState time
 	**/
 	function updateAnimations(e:Float):Void {
-
+		flipX = (controls.LEFT_P) ? true : false;
+		
 		if (controls.DOWN_P && state != ROLLING) {
-			playAnim("ANI_LOOK_DOWN");
+			playAnim("LOOK_DOWN");
 			return;
 		}
 
 		switch (state) {
-			case IDLE:
-				playAnim("ANI_STOPPED");
-				return;
-			case WALKING:
-				playAnim("ANI_WALKING");
-				return;
-			case ROLLING:
-				playAnim("ANI_ROLLING");
-				return;
-			case JUMPING:
-				playAnim("ANI_JUMPING");
-				return;
-			case DYING:
-				playAnim("ANI_DYING");
-				return;
-			case _: return;
+			case IDLE: playAnim("STOPPED");
+			case WALKING: playAnim("WALKING");
+			case ROLLING: playAnim("ROLLING");
+			case JUMPING: playAnim("JUMPING");
+			case DYING: playAnim("DYING");
+			case _:
 		}
+
+		return;
 	}
 
 	/**
@@ -299,7 +275,7 @@ class Character extends AstheSprite {
 		@throws HaxeException If the character doesn't have a super form, or it already has untransformation
 	**/
 	public function untransform():Void {
-		if (json.hasSuper && isSuper) {
+		if (json?.hasSuper && isSuper) {
 			isSuper = false;
 			PlayState.instance?.hud?.livesIcon?.setSuper(false);
 

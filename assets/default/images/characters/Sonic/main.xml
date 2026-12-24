@@ -48,7 +48,7 @@
 	<SubTexture name="HangMove0002" x="29" y="1" width="32" height="48" frameX="0" frameY="0" frameWidth="32" frameHeight="50"/>
 	<SubTexture name="Hanging0000" x="76" y="45" width="37" height="40" frameX="0" frameY="0" frameWidth="40" frameHeight="40"/>
 	<SubTexture name="Hanging0001" x="255" y="1" width="40" height="37" frameX="0" frameY="0" frameWidth="40" frameHeight="40"/>
-	<SubTexture name="Hurt000" x="192" y="161" width="40" height="28"/>
+	<SubTexture name="Hurt0000" x="192" y="161" width="40" height="28"/>
 	<SubTexture name="Jumping0000" x="528" y="133" width="29" height="30" frameX="-1" frameY="-1" frameWidth="32" frameHeight="32"/>
 	<SubTexture name="Jumping0001" x="555" y="94" width="30" height="29" frameX="-1" frameY="-1" frameWidth="32" frameHeight="32"/>
 	<SubTexture name="Jumping0002" x="535" y="32" width="29" height="30" frameX="-2" frameY="-1" frameWidth="32" frameHeight="32"/>

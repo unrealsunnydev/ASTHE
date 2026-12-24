@@ -31,14 +31,6 @@
       "items": {
         "$ref": "./CharacterAnim.json"
       }
-    },
-
-    "extraAnimations": {
-      "type": "array",
-      "description": "Extra animations that you want to add.",
-      "items": {
-        "$ref": "./CharacterAnim.json"
-      }
     }
   }
 }
