@@ -82,4 +82,20 @@ class ArrayUtil {
 		if (isBlank(arr)) throw "The array is null/empty to give the last element";
 		return arr[arr.length - 1];
 	}
+
+	/**
+		Clears a Array
+		@param arr The array to clear.
+		@param toNull If `true`, returns `null` instead of the array.
+		@returns NulL<Array<T>>
+	**/
+	inline public static function clear<T>(arr:Array<T>, toNull:Bool = false):Array<T> {
+		if (arr != null) {
+			while (arr.length != 0) {
+				arr.pop();
+			}
+		}
+
+		return (toNull) ? null : cast arr;
+	}
 }
