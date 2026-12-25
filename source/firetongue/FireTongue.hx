@@ -26,12 +26,12 @@ package firetongue;
 /*
 	-- MODIFICATIONS --
 	* Most string checkers now use the project function `StringUtil.isBlank` to catch
-	strings that are just whitespaces or null;
-
-	* `@:nullSafety` parcial implementation;
-	* Fixed `tongue.getIndexString(LanguageRegionNative)` bug;
+	strings that are just whitespaces or null
+	* `@:nullSafety` parcial implementation
+	* Fixed `tongue.getIndexString(LanguageRegionNative)` bug
 	* Fixed `IndexString.Region` typo on checker.
 	* Null Coalescing Operator (?.) is used on every "arg != null && arg.field ..."
+	* Haxe 4.3+ syntax & logic
 
 	--- ADDITIONS ---
 	* Added Android Strings Resource parser.
@@ -114,7 +114,7 @@ typedef FontData =
  * @author Lars Doucet
  */
 //This class has a lot of `null` problems, disabling until all are fixed
-//#if (haxe >= "4.1.0") @:nullSafety(Loose) #end
+//@:nullSafety(Loose) 
 class FireTongue
 {
 	/**
@@ -292,7 +292,7 @@ class FireTongue
 				{
 					for (i in 0...fix_a.length)
 					{
-						while (str.indexOf(fix_a[i]) != -1)
+						while (str.contains(fix_a[i]))
 						{
 							str = doReplace(str, fix_a[i], fix_b[i]);
 						}
@@ -617,14 +617,7 @@ class FireTongue
 	 */
 	private function clearData(hard:Bool = false):Void
 	{
-		if (listFiles != null)
-		{
-			while (listFiles.length > 0)
-			{
-				listFiles.pop();
-			}
-			listFiles = null;
-		}
+		listFiles = ArrayUtil.clear(listFiles, true);
 
 		isLoaded = false;
 		filesLoaded = 0;
@@ -654,15 +647,7 @@ class FireTongue
 		}
 
 		clearMap(missingFlags);
-		if (missingFiles != null)
-		{
-			while (missingFiles.length > 0)
-			{
-				missingFiles.pop();
-			}
-		}
-
-		missingFiles = null;
+		missingFiles = ArrayUtil.clear(missingFiles, true);
 		missingFlags = null;
 	}
 
@@ -725,9 +710,9 @@ class FireTongue
 					if (false == (newLocale.length == 5 && newLocale.charAt(2) == "-"))
 						newLocale = "";
 				}
-				if (newLocale.indexOf("_") != 0 && newLocale.indexOf(".") == -1)
+				if (newLocale.indexOf("_") != 0 && !newLocale.contains("."))
 				{
-					if (localeCandidates.indexOf(newLocale) == -1)
+					if (!localeCandidates.contains(newLocale))
 						localeCandidates.push(newLocale);
 				}
 			}
@@ -801,7 +786,7 @@ class FireTongue
 				}
 				else if (checkMissing)
 				{
-					if (missingFiles != null && !missingFiles.contains(fileName))
+					if (missingFiles?.contains(fileName) == false)
 						logMissingFile(fileName);
 				}
 			case "csv":
@@ -821,7 +806,7 @@ class FireTongue
 				}
 				else if (checkMissing)
 				{
-					if (missingFiles != null && !missingFiles.contains(fileName))
+					if (missingFiles?.contains(fileName) == false)
 						logMissingFile(fileName);
 				}
 			case "xml":
@@ -1088,12 +1073,12 @@ class FireTongue
 
 			if (checkMissing)
 			{
-				if (missingFiles != null && missingFiles.length == 0)
+				if (missingFiles?.length == 0)
 					missingFiles = null;
-
-				var i:Int = 0;
+				
 				if (missingFlags != null)
 				{
+					var i:Int = 0;
 					for (key in missingFlags.keys())
 					{
 						i++;
@@ -1124,7 +1109,7 @@ class FireTongue
 
 	public function addFinishedCallback(callback:Void->Void):Void
 	{
-		if (callback != null && finishedCallbacks.indexOf(callback) == -1)
+		if (callback != null && !finishedCallbacks.contains(callback))
 			finishedCallbacks.push(callback);
 	}
 
@@ -1173,7 +1158,7 @@ class FireTongue
 
 		// count the number of non-comment fields
 		// (ignore 1st field, which is flag root field)
-		for (fieldi in 1...csv.fields.length)
+		for (fieldi in 1...field_num)
 		{
 			var field:String = csv.fields[fieldi];
 			if (field != "comment")
@@ -1193,7 +1178,7 @@ class FireTongue
 				// Count all non-comment fields as suffix fields to the flag root
 				// Assume ("flag","suffix1","suffix2") pattern
 				// Write each cell as flag_suffix1, flag_suffix2, etc.
-				for (fieldi in 1...csv.fields.length)
+				for (fieldi in 1...field_num)
 				{
 					var field:String = csv.fields[fieldi];
 					if (field != "comment")
@@ -1529,8 +1514,7 @@ class FireTongue
 	}
 }
 
-#if (haxe >= "4.0.0") enum #else @:enum #end
-abstract IndexString(String) from String to String
+enum abstract IndexString(String) from String to String
 {
 	var TheWordLanguage = "$UI_LANGUAGE";
 	var TheWordRegion = "$UI_REGION";
@@ -1543,8 +1527,7 @@ abstract IndexString(String) from String to String
 	var LanguageRegionNative = "$LANGUAGE_REGION_NATIVE";
 }
 
-#if (haxe >= "4.0.0") enum #else @:enum #end
-Framework
+enum Framework
 {
 	VanillaSys;
 	OPENFL;
@@ -1554,8 +1537,7 @@ Framework
 	// add more frameworks as they are supported ... maybe?
 }
 
-#if (haxe >= "4.0.0") enum #else @:enum #end
-abstract Case(Int) from Int to Int
+enum abstract Case(Int) from Int to Int
 {
 	var Upper = 1;
 	var Lower = -1;
