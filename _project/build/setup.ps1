@@ -1,4 +1,4 @@
-#requires -Version 6.0
+#requires -PSEdition Core
 
 <#
 	.SYNOPSIS
@@ -17,8 +17,8 @@
 	.EXAMPLE
 	& setup.ps1 -StayOnMenu yes -MenuOption 3
 	.NOTES
-	Author: Sunnydev31 (@unreal.sunnydev)
-	Latest edition: 2026-06-27
+	Author: Sunnydev31 (@unrealsunnydev)
+	Latest edition: 2026-12-27
 #>
 
 param(
@@ -33,17 +33,31 @@ param(
 )
 
 Import-LocalizedData -BindingVariable 'Msg' -BaseDirectory "$PSScriptRoot/locales" -ErrorAction SilentlyContinue
-Import-Module -Path './util.psm1'
+Import-Module -Path (Split-Path $PSScriptRoot -Parent)\util.psm1
 
 # Change the title of the windows
 $Host.UI.RawUI.WindowTitle = $Msg['Menu'].Title
 
-if ($Transcript) {
-	Start-Transcript -Path (Write-Path $PSScriptRoot, 'setup.log')
-}
+if ($Transcript) { Start-Transcript -Path ($PSScriptRoot, 'setup.log') }
 
-$ProjectPath = (Write-Path -Path $PSScriptRoot, '..', '..' -Resolve)
+$ProjectPath = (Resolve-Path "$PSScriptRoot/../..")
 Set-Location $ProjectPath
+
+<#
+	.DESCRIPTION
+	Function to simulate the "pause" command on Command Prompt on Windows.
+	.NOTES
+	This function calls "Command Prompt" if you're using Windows.
+#>
+function Set-Pause {
+	if ($IsWindows) {
+		Start-Process cmd -ArgumentList "/c", "pause" -NoNewWindow -Wait
+	}
+	else {
+		Write-Host ($Msg.PausePrompt)
+		[void][System.Console]::ReadKey($true)
+	}
+}
 
 <#
 	.SYNOPSYS
@@ -54,9 +68,7 @@ Set-Location $ProjectPath
 #>
 function Stop-Session {
 	param([Parameter(Position=0)][int]$ExitCode = 0)
-	if ($Transcript) {
-		Stop-Transcript
-	}
+	if ($Transcript) { Stop-Transcript }
 
 	exit $ExitCode
 }
@@ -90,7 +102,7 @@ else {
 }
 
 # Path to persist setup options
-$ConfigPath = Write-Path -Path $PSScriptRoot, 'setup_config.json'
+$ConfigPath = "$PSScriptRoot/setup_config.json"
 $obj = @{ }
 
 <#
@@ -259,7 +271,7 @@ function New-GameSetup {
 
 	try {
 		if (-not $CompiledHXCPP) {
-			Set-Location (Write-Path $ProjectPath, '.haxelib', 'hxcpp', 'git', 'tools', 'hxcpp')
+			Set-Location ("$ProjectPath/.haxelib/hxcpp/git/tools/hxcpp")
 			& 'haxe' 'compile.hxml'
 			Start-Sleep 2
 
@@ -267,7 +279,7 @@ function New-GameSetup {
 			Set-SetupConfig -Name CompiledHXCPP -Value $true
 		}
 	}
-	catch { $Msg['HXCPP'].FailedBuild }
+	catch { $Msg['HXCPP'].FailedBuild -f $_ }
 
 	Write-Message ($Msg['Finished'])
 
@@ -285,15 +297,11 @@ function Remove-GameSetup {
 		Search in config if setup has done or if ".haxelib" exists
 		If true, remove ALL dependencies
 	#>
-	if (((Get-SetupConfig -Name SetupDone) -eq $true) -or (Test-Path (Write-Path $ProjectPath, '.haxelib'))) {
-		try {
-			& 'hmm' 'clean'
-		}
+	if (((Get-SetupConfig -Name SetupDone) -eq $true) -or (Test-Path "$ProjectPath/haxelib")) {
+		try { & 'hmm' 'clean' }
 		catch {
 			Write-Message ($Msg['Dependencies'].RemoveSetup.FailedRemove -f $_) -Color Red
-			if ($Transcript) {
-				Stop-Transcript
-			}
+			if ($Transcript) { Stop-Transcript }
 		}
 	}
 
@@ -319,7 +327,7 @@ function Remove-RedundantHaxelibs {
 	if ($HasHaxelib) {
 		Write-Message ($Msg['Dependencies'].Redundant.RemoveWarn)
 
-		$libPath = Write-Path $ProjectPath, '.haxelib'
+		$libPath = "$ProjectPath/.haxelib"
 		if (-not (Test-Path $libPath)) {
 			Write-Message ($Msg['Dependencies'].Redundant.FolderNotFound)
 			return
@@ -329,7 +337,7 @@ function Remove-RedundantHaxelibs {
 		Get-ChildItem $libPath | Where-Object { ($_).PSIsContainer } | ForEach-Object {
 			$libName = ($_).Name
 			$libDir = ($_).FullName
-			$currentFile = Write-Path $libDir, '.current'
+			$currentFile = "$libDir/.current"
 			if (Test-Path $currentFile) {
 				$currentVersion = (Get-Content $currentFile -Raw).Replace('.', ',')
 				Get-ChildItem $libDir | Where-Object { ($_).PSIsContainer -and (($_).Name -ne $currentVersion) } | ForEach-Object {
@@ -400,36 +408,16 @@ do {
 	}
 
 	switch ($MenuOptionNow) {
-		'0' {
-			if ($HasHaxelib) { New-GameSetup }
-		}
-		'1' {
-			if ($IsWindows) { Set-SetupWindows }
-			else { Write-Message ($Msg['Menu'].ErrorOS) Red }
-		}
-		'2' {
-			if ($IsMacOS) { Set-SetupMacOS }
-			else { Write-Message ($Msg['Menu'].ErrorOS) Red }
-		}
-		'3' {
-			Set-SetupAndroid
-		}
-		'4' {
-			if ($HasHaxelib) { Remove-GameSetup }
-		}
-		'5' {
-			if ($HasHaxelib) { Remove-FullSetup }
-		}
-		'6' {
-			if ($HasHaxelib) { Remove-RedundantHaxelibs }
-		}
-		'7' {
-			Stop-Session
-		}
-		default {
-			Write-Message ($Msg['Menu'].Error) Red
-		}
+		'0' { if ($HasHaxelib) { New-GameSetup } }
+		'1' { if ($IsWindows) { Set-SetupWindows } else { Write-Message ($Msg['Menu'].ErrorOS) Red } }
+		'2' { if ($IsMacOS) { Set-SetupMacOS } else { Write-Message ($Msg['Menu'].ErrorOS) Red } }
+		'3' { Set-SetupAndroid }
+		'4' { if ($HasHaxelib) { Remove-GameSetup } }
+		'5' { if ($HasHaxelib) { Remove-FullSetup } }
+		'6' { if ($HasHaxelib) { Remove-RedundantHaxelibs } }
+		'7' { Stop-Session }
+		default { Write-Message ($Msg['Menu'].Error) Red }
 	}
 
-} while ($StayOnMenu.ToLower() -in @($Msg['Options'].Yes, 'true', '1') -or $MenuOption -eq -1)
+} while ($StayOnMenu -or ($MenuOption -eq -1))
 Stop-Transcript

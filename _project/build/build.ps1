@@ -36,15 +36,9 @@ if ($null -eq $HAXELIB) {
 }
 
 $hxArgs = @('run', 'lime', $Action, $Platform, "-$BuildType")
-$PlatformOG = if ($Platform -eq 'cpp') {
-	if ($IsWindows) { 'windows' }
-	elseif ($IsLinux) { 'linux' }
-	else { 'macos' }
-}
-else { $Platform }
 
 # Set the cwd to "ASTHE"
-Set-Location (Write-Path -Path $PSScriptRoot, '..', '..' -Resolve)
+Set-Location (Resolve-Path -Path "$PSScriptRoot/../..")
 
 # If arguments are available, add them
 if (-not [string]::IsNullOrEmpty($BuildFlags)) {
