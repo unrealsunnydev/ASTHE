@@ -1,5 +1,5 @@
 /*
-	Sunnydev31 (@unreal.sunnydev) - Last Edition: 2026-08-27
+	Sunnydev31 (@unrealsunnydev) - Last Edition: 2026-08-27
 	You are allowed to use, modify and redistribute this code
 	Credit is not needed, but are appreciated.
 */
@@ -133,7 +133,7 @@ class ModsMenu extends StateManager {
 			var m = cachedMods[curSelected];
 
 			vers.text = "v" + m.modVersion;
-			if (!ArrayUtil.isBlank(m.contributors)) // Help-  @unreal.sunnydev
+			if (!ArrayUtil.isBlank(m.contributors)) // Help-  @unrealsunnydev
 				for (k in 0...m.contributors.length) {
 					var names:Array<String> = [];
 					names.push(m.contributors[k].name);

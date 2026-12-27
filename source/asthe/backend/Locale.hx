@@ -9,7 +9,7 @@ using util.StringUtil;
 /**
 	Handler for translating text and assets in the game
 
-	@author Sunnydev31 (unreal.sunnydev)
+	@author Sunnydev31 (unrealsunnydev)
 **/
 //@:nullSafety
 class Locale {

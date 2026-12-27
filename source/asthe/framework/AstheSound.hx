@@ -23,7 +23,7 @@ class AstheSound extends FlxSound {
 		@param loop Loops or not the sound
 		@param volume Volume for this sound
 		@return FlxSound
-		@author Sunnydev31 (unreal.sunnydev)
+		@author Sunnydev31 (unrealsunnydev)
 	**/
 	inline public static function playSound(sound:String, ?params:SoundParameters) {
 		_soundn = sound;
@@ -37,7 +37,7 @@ class AstheSound extends FlxSound {
 		@param sound Music name or path
 		@param volume Volume to play `this` music
 		@param group Sets a sound group for `this` music
-		@author Sunnydev31 (unreal.sunnydev)
+		@author Sunnydev31 (unrealsunnydev)
 	**/
 	public static function playMusic(sound:String, ?params:SoundParameters) {_soundn = sound;
 		_params = params;
@@ -99,7 +99,7 @@ class AstheSound extends FlxSound {
 	/**
 		Parses a XML Tag data exported from Audacity, yes, from Audacity.
 		@param xml The XML data string
-		@author Sunnydev31 (unreal.sunnydev)
+		@author Sunnydev31 (unrealsunnydev)
 	**/
 	public static function parseTags(xml:String):Void {
 		if (StringUtil.isBlank(xml))
@@ -186,7 +186,7 @@ class AstheSound extends FlxSound {
 		Noticed that loopTime uses MILLISECONDS and not SAMPLES? this converts it into `ms`
 		@param sample Sample of your track
 		@return Float
-		@author Sunnydev31 (unreal.sunnydev)
+		@author Sunnydev31 (unrealsunnydev)
 	**/
 	inline public static function getSampleLoop(sample:Int = 0, hz:Int = 44100):Float {
 		return ((sample ?? 0) * 1000) / hz;

@@ -1,5 +1,5 @@
 /*
-	Sunnydev31 (@unreal.sunnydev) - Last Edition: 2026-08-30
+	Sunnydev31 (@unrealsunnydev) - Last Edition: 2026-08-30
 	You are allowed to use, modify and redistribute this code
 	Credit is not needed, but are appreciated.
 */
@@ -19,7 +19,7 @@ using StringTools;
 
 /**
 	Contains tools for string manipulation and formatting
-	@author Sunnydev31 (unreal.sunnydev)
+	@author Sunnydev31 (unrealsunnydev)
 **/
 @:nullSafety
 class StringUtil {

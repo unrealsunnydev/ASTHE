@@ -1,5 +1,5 @@
 /*
-	Sunnydev31 (@unreal.sunnydev) - Last Edition: 2026-04-14
+	Sunnydev31 (@unrealsunnydev) - Last Edition: 2026-12-27
 	You are allowed to use, modify and redistribute this code
 	Credit is not needed, but are appreciated.
 */
@@ -17,7 +17,7 @@ import flixel.util.FlxStringUtil;
 
 	Also, this allows us to easily add more HUD elements and using functions
 	for scripts, without leaving it all in PlayState, yay!
-	@author Sunnydev31 (unreal.sunnydev)
+	@author Sunnydev31 (unrealsunnydev)
 **/
 class HudGame extends FlxSpriteGroup {
 
@@ -100,7 +100,6 @@ class HudGame extends FlxSpriteGroup {
 		Cronstructor for the HUD, remember to use a instance variable!
 		@param x HUD Horizontal position, DEBUG sprites doesn't follow this.
 		@param y HUD Vertical position, Life sprites doesn't follow this.
-		@author Sunnydev31 (unreal.sunnydev)
 	**/
 	public function new(x:Float = 0, y:Float = 0) {
 		super(x, y);
@@ -136,7 +135,6 @@ class HudGame extends FlxSpriteGroup {
 		Creates the score HUD element (Score counter and text)
 		@param x Horizontal position on screen, default is 0
 		@param y Vertical position on screen, default is 0
-		@author Sunnydev31 (unreal.sunnydev)
 	**/
 	public dynamic function createScoreHud(?x:Float = 0, ?y:Float = 0):Void {
 		scoreTxt.setPosition(x, y);
@@ -155,7 +153,6 @@ class HudGame extends FlxSpriteGroup {
 		Creates the time HUD element (Time counter and text)
 		@param x Horizontal position on screen, default is 0
 		@param y Vertical position on screen, default is 0
-		@author Sunnydev31 (unreal.sunnydev)
 	**/
 	public dynamic function createTimeHud(?x:Float = 0, ?y:Float = 0) {
 		timeTxt.setPosition(x, y);
@@ -174,7 +171,6 @@ class HudGame extends FlxSpriteGroup {
 		Creates the rings HUD element (Ring counter and text)
 		@param x Horizontal position on screen, default is 0
 		@param y Vertical position on screen, default is 0
-		@author Sunnydev31 (unreal.sunnydev)
 	**/
 	public dynamic function createRingsHud(?x:Float = 0, ?y:Float = 0) {
 		ringsTxt.setPosition(x, y);
@@ -194,7 +190,6 @@ class HudGame extends FlxSpriteGroup {
 
 		@param x Horizontal position on screen, default is 0
 		@param y Vertical position on screen, default is 0
-		@author Sunnydev31 (unreal.sunnydev)
 	**/
 	public dynamic function createLivesHud(?x:Float = 0, ?y:Float = 0) {
 		livesIcon.setPosition(x, y);
@@ -227,9 +222,8 @@ class HudGame extends FlxSpriteGroup {
 		super.update(e);
 
 		#if debug
-		posXTxt.text = StringTools.hex(Std.int(PlayState.instance.player.x), 6);
-		posYTxt.text = StringTools.hex(Std.int(PlayState.instance.player.y), 6);
-
+		posXTxt.text = StringUtil.hexFloat(PlayState.instance.player.x, 6);
+		posYTxt.text = StringUtil.hexFloat(PlayState.instance.player.y, 6);
 		posX.color = (PlayState.instance.player.x >= 0xFFFF) ? 0xFFFF0000 :  0xFFFFFF00;
 		posY.color = (PlayState.instance.player.y >= 0xFFFF) ? 0xFFFF0000 :  0xFFFFFF00;
 		#end
@@ -240,32 +234,24 @@ class HudGame extends FlxSpriteGroup {
 
 	private function set_score(v:Int):Int {
 		scoreValTxt.text = Std.string(score * Constants.HUD_SCORE_MULTIPLIER);
-		score = v;
-
-		return score;
+		return score = v;
 	}
 
 	private function set_time(v:Float):Float {
 		timeValTxt.text = StringUtil.formatTime(v, ClientPrefs.data.options.showMiliseconds);
 		timeTxt.color = (v >= 540) ? FlxColor.RED : FlxColor.WHITE; // 9 Minutes, display the time text in red
-
-		time = v;
-		return time;
+		return time = v;
 	}
 
 	private function set_rings(v:Int):Int {
 		v = MathUtil.clamp(v, 0, Constants.HUD_RINGS_MAX);
 		ringsValTxt.text = Std.string(v);
-		rings = v;
-
-		return rings;
+		return rings = v;
 	}
 
 	private function set_lives(v:Int):Int {
 		v = MathUtil.clamp(v, 0, Constants.HUD_LIVES_MAX);
 		livesTxt.text = Std.string(v);
-		lives = v;
-
-		return lives;
+		return lives = v;
 	}
 }

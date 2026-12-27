@@ -2,7 +2,7 @@
 This is an Sonic engine, made just for fun!
 It haves code parts from [Psych Engine][psych_engine]... I'm planning on replacement for all this stuff.
 
-Help would be appreciated! Call me on Discord if you want to talk with me! (`@unreal.sunnydev`, [link to my profile][sunnydev_discord])
+Help would be appreciated! Call me on Discord if you want to talk with me! (`@unrealsunnydev`, [link to my profile][sunnydev_discord])
 
 <details>
 <summary><h2>Pre-Build Downloads</h2></summary>

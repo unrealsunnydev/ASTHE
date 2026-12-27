@@ -6,7 +6,7 @@ class ArrayUtil {
 
 		@param arr The array to check
 		@return Bool
-		@author Sunnydev31 (unreal.sunnydev)
+		@author Sunnydev31 (unrealsunnydev)
 	**/
 	inline public static function isBlank<T>(arr:Null<Array<Dynamic>>):Bool {
 		return @:nullSafety(Off) (arr == null || arr.length == 0);
@@ -23,7 +23,7 @@ class ArrayUtil {
 		```
 		@param arr Your rect values [X, Y, Width, Height]
 		@return FlxRect
-		@author Sunnydev31 (unreal.sunnydev)
+		@author Sunnydev31 (unrealsunnydev)
 	**/
 	#if flixel
 	public static function toRect(arr:Array<Float>):flixel.math.FlxRect
@@ -47,7 +47,7 @@ class ArrayUtil {
 
 		@param arr Your point values [X:Float, Y:Float]
 		@return FlxPoint / Dynamic {x, y}
-		@author Sunnydev31 (unreal.sunnydev)
+		@author Sunnydev31 (unrealsunnydev)
 	**/
 	#if flixel
 	public static function toPoint(arr:Array<Float>):flixel.math.FlxPoint

@@ -1,5 +1,5 @@
 /*
-	Sunnydev31 (@unreal.sunnydev) - Last Edition: 2026-10-01
+	Sunnydev31 (@unrealsunnydev) - Last Edition: 2026-10-01
 	You are allowed to use, modify and redistribute this code
 	Credit is not needed, but are appreciated.
 */
