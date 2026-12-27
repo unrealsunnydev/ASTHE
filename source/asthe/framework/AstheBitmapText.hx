@@ -56,8 +56,7 @@ class AstheBitmapText extends FlxBitmapText {
 	public function loadAngelCode(key:String = "Roco"):AstheBitmapText {
 
 		// Fonts that doesn't need lowercase letters / support them
-		for (i in ["Roco", "TitleFont", "GameOver", "HUD"]) {
-			if (key == i)
+		if (["Roco", "TitleFont", "GameOver", "HUD"].contains(key)) {
 				this.text = text.toUpperCase();
 		}
 
