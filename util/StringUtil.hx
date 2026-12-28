@@ -79,90 +79,6 @@ class StringUtil {
 	}
 
 	/**
-		Formats the string allowing to use placeholders in it
-		.NET Styled
-
-		Placeholder format: `{index}` OR `{index:modifier[X]}`
-		e.g.: `{0:X}` -> Placeholder `Index 0`, Modifier `Int/Float to Hex`
-
-		Usage example:
-		```haxe
-		trace(StringUtil.format("My name is {0} and I have {1} years old.", "Garnet", 5752));
-		// Return: I have 5752 years old.
-
-
-		// With "using" instead of "import"
-		using StringUtil;
-
-		class Main {
-			public static function main()
-				trace("Gotten color: #{0:x}".format(0xFFFF00));
-				//Returns: "Gotten color: #ffff00"
-				// It's the same as `trace("Gotten color: #" + StringTools.hex(0xFFFF00)`, but with support to Float type.
-		}
-		```
-
-		@param str    The string to format
-		@param values If a placeholder is found, replace it with the value in this parameter
-		@return Bool
-	**/
-	public static function format(str:String, values:haxe.Rest<Dynamic>):String {
-		// HOLY SHIT, I LOVED MAKING THIS FUNCTIONAL!!! YAAYY!
-
-		if (isBlank(str))
-			throw "The String is blank to format it!";
-		else if (ArrayUtil.isBlank(values.toArray()))
-			throw "'values' parameter is blank! Did you forget to insert a value in here?";
-
-		#if cs
-		return untyped String.Format(str, values);
-		#else // Parse placeholders here
-		var f = new StringBuf();
-		var i = 0;
-
-		while ((i = str.indexOf("{", i)) != -1) {
-			var end = str.indexOf("}", i);
-			var content = str.substring(i + 1, end);
-			var modifier = content.indexOf(":");
-
-			var index:Int; // Placeholder index (`{index}`)
-			var modKey:String = ""; // Placeholder modifier key (`{index:modKey}`)
-			var modArg:String = ""; // Placeholder modifier argument (`{index:modKey` + modArg}`)
-
-			if (modifier == -1) {
-				index = Std.parseInt(content) ?? 0;
-			}
-			else {
-				index = Std.parseInt(content.substring(0, modifier)) ?? 0;
-				modKey = content.substr(modifier + 1, 1).trim();
-				modArg = content.substr(modifier + 2).trim();
-			}
-			// Commenting this thing because it breaks the whole game lol
-			/*
-			if (str.substr(str.indexOf("{") + 1, 1) != "0") {
-				throw new haxe.Exception("Out of bounds! You're trying to access an index that doesn't exists.");
-			}
-			*/
-
-			// Polymorphism: Add all formatters here to return the formatted string!
-			var formatter:StringFormatter = switch(modKey.toUpperCase()) {
-				case "X": new util.formatter.HexFormatter(modKey);
-				case "U": new util.formatter.CaseFormatter(modKey);
-				//case "C": new util.formatter.Formatter();
-				default: new StringFormatter(modKey);
-			}
-
-			f.addSub(str, 0, i);
-			f.add(formatter.apply(values[index], modArg));
-			str = str.substring(end + 1);
-			i = 0;
-		}
-
-		return f + str;
-		#end
-	}
-
-	/**
 		-- Edited version of FlxStringUtil.formatTime to show a "Sonic" time format --
 
 		Format seconds as minutes with a colon, an optionally with milliseconds too.
@@ -261,6 +177,102 @@ class StringUtil {
 		}
 
 		return s;
+	}
+
+	/**
+		Parses an String and convert it into a Bool
+		@param k The value to parse (Allowed: "true/false", "0/1")
+		@return Bool
+	**/
+	public static function parseBool(k:String):Bool {
+		return switch (k.toLowerCase()) {
+			case "true" | "1": true;
+			default: false;
+		}
+	}
+
+	/**
+		Formats the string allowing to use placeholders in it
+		.NET Styled
+
+		Placeholder format: `{index}` OR `{index:modifier[X]}`
+		e.g.: `{0:X}` -> Placeholder `Index 0`, Modifier `Int/Float to Hex`
+
+		Usage example:
+		```haxe
+		trace(StringUtil.format("My name is {0} and I have {1} years old.", "Garnet", 5752));
+		// Return: I have 5752 years old.
+
+
+		// With "using" instead of "import"
+		using StringUtil;
+
+		class Main {
+			public static function main()
+				trace("Gotten color: #{0:x}".format(0xFFFF00));
+				//Returns: "Gotten color: #ffff00"
+				// It's the same as `trace("Gotten color: #" + StringTools.hex(0xFFFF00)`, but with support to Float type.
+		}
+		```
+
+		@param str    The string to format
+		@param values If a placeholder is found, replace it with the value in this parameter
+		@return Bool
+	**/
+	public static function format(str:String, values:haxe.Rest<Dynamic>):String {
+		// HOLY SHIT, I LOVED MAKING THIS FUNCTIONAL!!! YAAYY!
+
+		if (isBlank(str))
+			throw "The String is blank to format it!";
+		else if (ArrayUtil.isBlank(values.toArray()))
+			throw "'values' parameter is blank! Did you forget to insert a value in here?";
+
+		#if cs
+		return untyped String.Format(str, values);
+		#else // Parse placeholders here
+		var f = new StringBuf();
+		var i = 0;
+
+		while ((i = str.indexOf("{", i)) != -1) {
+			var end = str.indexOf("}", i);
+			var content = str.substring(i + 1, end);
+			var modifier = content.indexOf(":");
+
+			var index:Int; // Placeholder index (`{index}`)
+			var modKey:String = ""; // Placeholder modifier key (`{index:modKey}`)
+			var modArg:String = ""; // Placeholder modifier argument (`{index:modKey` + modArg}`)
+
+			if (modifier == -1) {
+				index = Std.parseInt(content) ?? 0;
+			}
+			else {
+				index = Std.parseInt(content.substring(0, modifier)) ?? 0;
+				modKey = content.substr(modifier + 1, 1).trim();
+				modArg = content.substr(modifier + 2).trim();
+			}
+			// Commenting this thing because it breaks the whole game lol
+			/*
+			if (str.substr(str.indexOf("{") + 1, 1) != "0") {
+				throw new haxe.Exception("Out of bounds! You're trying to access an index that doesn't exists.");
+			}
+			*/
+
+			// Polymorphism: Add all formatters here to return the formatted string!
+			var formatter:StringFormatter = switch(modKey.toUpperCase()) {
+				case "X": new util.formatter.HexFormatter(modKey);
+				case "U": new util.formatter.CaseFormatter(modKey);
+				//case "C": new util.formatter.Formatter();
+				default: new StringFormatter(modKey);
+			}
+
+			f.addSub(str, 0, i);
+			f.add(formatter.apply(values[index], modArg));
+			str = str.substring(end + 1);
+			i = 0;
+		}
+
+		return f + str;
+		#end
 	}
 }
 

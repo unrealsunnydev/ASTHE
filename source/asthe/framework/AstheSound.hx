@@ -154,7 +154,7 @@ class AstheSound extends FlxSound {
 
 		v = switch (n) {
 			case TagElements.LOOP #if (mobile && android) | TagElements.ANDROID_LOOP #end:
-				CoolUtil.parseBool(v);
+				StringUtil.parseBool(v);
 			case TagElements.LOOP_SAMPLES | TagElements.HEARTZ | TagElements.YEAR :
 				Std.parseInt(v);
 			case _: v;
