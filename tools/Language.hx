@@ -12,25 +12,28 @@ class Language {
 
 	public static function load() {
 		trace(curLang);
-		if (curLang != "en_US" && (!FileSystem.exists('_project/translations/$curLang.txt') || curLang == null)) {
-			trace("Unable to load translation data for language '" + curLang + "'!");
-			return;
-		}
+		if (curLang != "en_US") {
+			if (!FileSystem.exists('_project/translations/$curLang.txt') || curLang == null) {
+				trace("Unable to load translation data for language '" + curLang + "'!");
+				return;
+			}
 
-		var file = File.getContent('_project/translations/${curLang}.txt');
+			var file = File.getContent('_project/translations/${curLang}.txt');
 
-		for (line => text in file.split("\n")) {
-			text = text.trim();
+			for (line => text in file.split("\n")) {
+				text = text.trim();
 
-			var sep = text.indexOf("=");
+				var sep = text.indexOf("=");
 
-			if (sep != -1) {
-				var key = text.substr(0, sep);
-				var value = text.substr(sep + 1);
+				if (sep != -1) {
+					var key = text.substr(0, sep);
+					var value = text.substr(sep + 1);
 
-				trans.set(key, value);
+					trans.set(key, value);
+				}
 			}
 		}
+		return;
 	}
 
 	inline public static function t(key:String, ?replaces:Array<Dynamic>):String {

@@ -516,10 +516,8 @@ enum abstract FeatureFlags(String) from String to String {
 			project.haxedefs.set(this, "");
 		}
 		else {
-			if (has(project)) {
-				project.echo(L10n.t("Disabled", [this]));
+			if (has(project))
 				project.haxedefs.remove(this);
-			}
 		}
 
 		var exists = project.defs.filter(i -> i.name == this)[0];
