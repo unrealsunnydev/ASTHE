@@ -1,8 +1,8 @@
-proj.Company=Empresa
-proj.Package=Pacote
-proj.AppFile=Arquivo de Aplicativo
+Company=Empresa
+Package=Pacote
+AppFile=Arquivo de Aplicativo
 
-feat.Removed={0} foi removido da lista
+Enabled=Ativado
+Disabled=Desativado
 
-global.Enabled=Ativado
-global.Disabled=Desativado
+Cleaning...=Limpando...

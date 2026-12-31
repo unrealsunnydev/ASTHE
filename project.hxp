@@ -3,7 +3,6 @@
 // any other lib won't work (except our own outside "src" folder)
 
 import tools.Language as L10n;
-import tools.PlatformSettings;
 
 import util.*;
 
@@ -58,7 +57,7 @@ class Project extends HXProject {
 	**/
 	static var EXCLUDE_ASSETS:Array<String> = ["*.aseprite"];
 
-	static var PLATFORM_SETTINGS:PlatformSettings = {
+	static var PLATFORM_SETTINGS:Dynamic = {
 		android: {
 			icons: {
 				adaptive: true,
@@ -208,7 +207,7 @@ class Project extends HXProject {
 			}
 
 			// OUYA Icon
-			addIcon("icon_ouya", "png", [732, 412]);
+			addIcon("icon_ouya", "png", false, 732, 412);
 		}
 		else if (isLinux() && isBuilding() && !isGitActions()) {
 			var p = new sys.io.Process("cat", ["/etc/os-release"]);
@@ -240,14 +239,17 @@ class Project extends HXProject {
 			}
 		}
 		else {
-			addIcon("icon", "png", [8], true);
-			addIcon("icon", "png", [16], true);
-			addIcon("icon", "png", [32], true);
-			addIcon("icon", "png", [64], true);
-			addIcon("icon", "svg", null);
+			addIcon("icon", "png", true, 8);
+			addIcon("icon", "png", true, 16);
+			addIcon("icon", "png", true, 32);
+			addIcon("icon", "png", true, 64);
+			addIcon("icon", "svg");
 		}
 
-		displayProject();
+		if (this.command != "clean")
+			displayProject();
+		else
+			echo(L10n.t("Cleaning..."));
 
 		exportBuildSpecs();
 		buildHXCPP();
@@ -257,19 +259,19 @@ class Project extends HXProject {
 		echo("");
 		echo('$TITLE v$VERSION');
 		echo("------------------------ PROJECT -----------------------");
-		dotPad(L10n.t("proj.Company"), COMPANY);
-		dotPad(L10n.t("proj.Package"), PACKAGE_NAME);
-		dotPad(L10n.t("proj.AppFile"), FILE);
+		dotPad(L10n.t("Company"), COMPANY);
+		dotPad(L10n.t("Package"), PACKAGE_NAME);
+		dotPad(L10n.t("AppFile"), FILE);
 
 		if (isDebug()) {
 			echo("------------------------ DEFINES -----------------------");
 			for (num => i in this.defs) {
-				dotPad(i.name, L10n.t("global." + (i.enabled ? 'Enabled' : 'Disabled')), null);
+				dotPad(i.name, L10n.t(i.enabled ? 'Enabled' : 'Disabled'), null);
 			}
 
 			echo("----------------------- LIBRARIES ----------------------");
 			for (num => i in this.hxlibs) {
-				dotPad(i.name, L10n.t("global." + (i.enabled ? 'Enabled' : 'Disabled')), null);
+				dotPad(i.name, L10n.t(i.enabled ? 'Enabled' : 'Disabled'), null);
 			}
 		}
 
@@ -426,24 +428,21 @@ class Project extends HXProject {
 		Adds an icon for the application.
 		@param name Filename of the icon
 		@param format File extension (`png`, `jpg`, `svg`...), usually `png`
-		@param size Icon size to append, `null` will use this icon for all sizes
-		@param appendSizeToName If true, the `size` argument will be added to the icon name, becoming `icon16.png` for example
+		@param appendSizeToName If true, the `sizeXY` argument will be added to the icon name, becoming
+		`icon16.png` or `icon150x300.png` for example.
+		@param sizeX Icon width to append
+		@param sizeY Icon height to append
 	**/
-	function addIcon(name:String, format:Null<String> = "png", ?size:Array<Int> = null, ?appendSizeToName:Bool = false) {
+	function addIcon(name:String, ?format:String = "png", ?appendSizeToName:Bool = false, ?sizeX:Int = null,?sizeY:Int = null) {
 		var path:String = '_project/icons/$name';
-		if (size[1] == null)
-			size[1] = size[0];
 
-		if (!ArrayUtil.isBlank(size) && appendSizeToName)
-			path += Std.string(size.join("x"));
+		if (appendSizeToName && sizeX != null) {
+			path += sizeX;
+			if (sizeY != null) path += sizeY;
+		}
 
 		path += '.$format';
-
-		if (!ArrayUtil.isBlank(size) && size.length >= 1)
-			this.icons.push(new Icon(path, size[0], (size.length >= 2 ? size[1] : null)));
-		else {
-			this.icons.push(new Icon(path));
-		}
+		this.icons.push(new Icon(path, sizeX, sizeY));
 	}
 
 	// { region Log Print functions
@@ -518,7 +517,7 @@ enum abstract FeatureFlags(String) from String to String {
 		}
 		else {
 			if (has(project)) {
-				project.echo(L10n.t("feat.Disabled", [this]));
+				project.echo(L10n.t("Disabled", [this]));
 				project.haxedefs.remove(this);
 			}
 		}

@@ -8,11 +8,12 @@ using StringTools;
 
 class Language {
 	static var trans:Map<String, String> = new Map<String, String>(); // Store translations here
-	static var curLang:String = #if (target.unicode) lime.system.Locale.currentLocale ?? "en_US" #else "en_US" #end;
+	static var curLang:String = #if (target.unicode) lime.system.Locale.currentLocale #else "en_US" #end;
 
 	public static function load() {
-		if (!FileSystem.exists('_project/translations/$curLang.txt') || curLang == null) {
-			trace("Unnable to load translation data for language '" + curLang + "'!");
+		trace(curLang);
+		if (curLang != "en_US" && (!FileSystem.exists('_project/translations/$curLang.txt') || curLang == null)) {
+			trace("Unable to load translation data for language '" + curLang + "'!");
 			return;
 		}
 
