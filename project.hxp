@@ -1,9 +1,3 @@
-import hxp.*;
-import lime.tools.*;
-
-import Date;
-import DateTools;
-
 // We can't use libs here :(
 // Reason: Lime only push itself and hxp lib as libraries,
 // any other lib won't work (except our own outside "src" folder)
@@ -12,6 +6,15 @@ import tools.Language as L10n;
 import tools.PlatformSettings;
 
 import util.*;
+
+import hxp.*;
+import lime.tools.*;
+
+import Date;
+import DateTools;
+import sys.FileSystem;
+import sys.io.File;
+
 using util.StringUtil;
 
 using StringTools;
@@ -29,7 +32,7 @@ class Project extends HXProject {
 	inline public static final DESCRIPTION = "Small Sonic the Hedgehog engine made in HaxeFlixel";
 
 	/** Rule: MAJOR.MINOR.BUGFIX-PATCH **/
-	inline public static final VERSION = "1.5.6";
+	inline public static final VERSION = "1.5.7";
 
 	/** Name of the company, or developer **/
 	inline public static final COMPANY = "Sunnydev31";
@@ -107,10 +110,7 @@ class Project extends HXProject {
 		this.window.resizable    = (isWeb() || isTarget("desktop")) ? true : false;
 		this.window.allowHighDPI = true;
 
-		if (isWeb() || isTarget("flash") || isTarget("air"))
-			EXCLUDE_ASSETS.push("*.ogg");
-		else
-			EXCLUDE_ASSETS.push("*.mp3");
+		EXCLUDE_ASSETS.push((isWeb() || isTarget("flash") || isTarget("air")) ? "*.ogg" : "*.mp3");
 
 		// Polymod has problems with HashLink, also Web/JS too
 		MODS_ALLOWED.set(this, (isTarget("cpp") || !isTarget("neko")));
@@ -119,12 +119,12 @@ class Project extends HXProject {
 
 		clearAssets();
 		includeAssets("assets/default", "assets", null, EXCLUDE_ASSETS);
-		includeAssets("assets/fonts",   null);
+		includeAssets("assets/fonts", null);
 
 		if (TRANSLATIONS_ALLOWED.has(this))
-			includeAssets("assets/locales",        null);
+			includeAssets("assets/locales", null);
 		else {
-			includeAssets("assets/locales/en-US",  null);
+			includeAssets("assets/locales/en-US", null);
 			includeAssets("assets/locales/_icons", null); // For FireTongue stop welling about icons
 			assets.push(new Asset("assets/locales/index.xml", null, AssetType.TEXT));
 		}
@@ -142,8 +142,8 @@ class Project extends HXProject {
 		addHaxelib("flixel-addons");
 
 		addHaxelib("hxdiscord_rpc", DISCORD_ALLOWED.get(this));
-		addHaxelib("polymod",       MODS_ALLOWED.get(this));
-		addHaxelib("firetongue",    true); // Do NOT disable this, or all texts will not load
+		addHaxelib("polymod", MODS_ALLOWED.get(this));
+		addHaxelib("firetongue", true); // Do NOT disable this, or all texts will not load
 
 		/*
 			--------------------
@@ -174,13 +174,13 @@ class Project extends HXProject {
 
 		// Configure PolyMod
 		if (MODS_ALLOWED.has(this)) {
-			this.haxedefs.set("POLYMOD_API_VERSION_MATCH",  "NONE");
-			this.haxedefs.set("POLYMOD_MOD_METADATA_FILE",  "mod.json");
-			this.haxedefs.set("POLYMOD_MOD_PACK_FILE",      "modpack.txt");
-			this.haxedefs.set("POLYMOD_MOD_ICON_FILE",      "mod.png");
-			this.haxedefs.set("POLYMOD_ROOT_PATH",          "scripts/");
-			this.haxedefs.set("POLYMOD_SCRIPT_EXT",         ".hxs");
-			this.haxedefs.set("POLYMOD_SCRIPT_LIBRARY",     "scripts");
+			this.haxedefs.set("POLYMOD_API_VERSION_MATCH", "NONE");
+			this.haxedefs.set("POLYMOD_MOD_METADATA_FILE", "mod.json");
+			this.haxedefs.set("POLYMOD_MOD_PACK_FILE", "modpack.txt");
+			this.haxedefs.set("POLYMOD_MOD_ICON_FILE", "mod.png");
+			this.haxedefs.set("POLYMOD_ROOT_PATH", "scripts/");
+			this.haxedefs.set("POLYMOD_SCRIPT_EXT", ".hxs");
+			this.haxedefs.set("POLYMOD_SCRIPT_LIBRARY", "scripts");
 
 			if (isDebug())
 				this.haxedefs.set("POLYMOD_DEBUG", true);
@@ -200,11 +200,11 @@ class Project extends HXProject {
 
 			// Usually, MipMap are the correct folder to insert Android icons, not Drawable
 			config.set("android.application", {"android:icon": "@mipmap/ic_launcher"});
-			config.set("android.activity",    {"android:icon": "@mipmap/ic_launcher"});
+			config.set("android.activity", {"android:icon": "@mipmap/ic_launcher"});
 
 			if (icons.hasRound) {
 				config.set("android.application", {"android:roundIcon": "@mipmap/ic_launcher_round"});
-				config.set("android.activity",    {"android:roundIcon": "@mipmap/ic_launcher_round"});
+				config.set("android.activity", {"android:roundIcon": "@mipmap/ic_launcher_round"});
 			}
 
 			// OUYA Icon
@@ -219,8 +219,11 @@ class Project extends HXProject {
 
 			switch (dist.toLowerCase()) {
 				case "ubuntu" | "mint" | "zorin" | "debian":
+					// Shared (user) icon folder
 					var pLocal =  haxe.io.Path.join([Sys.getEnv("HOME"), ".local","share","icons","hicolor"]);
+					// Scalable icons folder
 					var scalPath = haxe.io.Path.join([pLocal, "scalable", "apps"]);
+					// Symbolic icons folder
 					var symPath = haxe.io.Path.join([pLocal, "symbolic", "apps"]);
 
 					if (!sys.FileSystem.exists(scalPath))
@@ -261,12 +264,12 @@ class Project extends HXProject {
 		if (isDebug()) {
 			echo("------------------------ DEFINES -----------------------");
 			for (num => i in this.defs) {
-				dotPad(i.name, L10n.t("global." + (i.enabled ? 'Enabled' : 'Disabled')), null, true);
+				dotPad(i.name, L10n.t("global." + (i.enabled ? 'Enabled' : 'Disabled')), null);
 			}
 
 			echo("----------------------- LIBRARIES ----------------------");
 			for (num => i in this.hxlibs) {
-				dotPad(i.name, L10n.t("global." + (i.enabled ? 'Enabled' : 'Disabled')), null, true);
+				dotPad(i.name, L10n.t("global." + (i.enabled ? 'Enabled' : 'Disabled')), null);
 			}
 		}
 
@@ -317,7 +320,8 @@ class Project extends HXProject {
 			}
 		}
 		else {
-			if(isDebug()) echo("The path doesn't exists! ("+ BASE +")");
+			if(isDebug())
+				echo("The path doesn't exists! ("+ BASE +")");
 		}
 
 		if(isDebug()) echo("Done");
@@ -392,7 +396,7 @@ class Project extends HXProject {
 	function isFinal():Bool return this.targetFlags.exists("final");
 
 	// { region Library helpers
-	function addHaxelib(name:String, ?condition:Null<Bool>, ?version:Null<String>) {
+	function addHaxelib(name:String, ?condition:Bool, ?version:String	) {
 		var enabled = condition ?? true;
 
 		if (enabled) {
@@ -409,7 +413,7 @@ class Project extends HXProject {
 		if (p.exitCode() == 0)
 			a = p.stdout.readLine().toString();
 		else
-			echo("Error when getting lib path from '"+ lib +"'! (" + p.stderr.readAll() + ")");
+			echo('Error when getting lib path from "$lib"! (${p.stderr.readAll()})');
 
 		p.close();
 
@@ -425,8 +429,10 @@ class Project extends HXProject {
 		@param size Icon size to append, `null` will use this icon for all sizes
 		@param appendSizeToName If true, the `size` argument will be added to the icon name, becoming `icon16.png` for example
 	**/
-	function addIcon(name:String, ?format:Null<String> = "png", ?size:Null<Array<Int>> = null, ?appendSizeToName:Null<Bool> = false) {
+	function addIcon(name:String, format:Null<String> = "png", ?size:Array<Int> = null, ?appendSizeToName:Bool = false) {
 		var path:String = '_project/icons/$name';
+		if (size[1] == null)
+			size[1] = size[0];
 
 		if (!ArrayUtil.isBlank(size) && appendSizeToName)
 			path += Std.string(size.join("x"));
@@ -465,16 +471,13 @@ class Project extends HXProject {
 		@param width Spacement width
 		@param debug Prints only if is a debug target
 	**/
-	public function dotPad(name:String, value:Dynamic, ?width:Null<Int> = 30, ?debug:Bool = false) {
+	public function dotPad(name:String, value:Dynamic, width:Null<Int> = 30) {
 		var dots = width - name.length;
 		if (dots < 1) dots = 1;
 
 		var padding = StringTools.lpad("", ".", dots);
 
-		if (debug && isDebug()) // Only print if is a debug build
-			echo(name + padding + value);
-		else
-			echo(name + padding + value);
+		echo(name + padding + value);
 	}
 	// } endregion
 	
@@ -502,10 +505,10 @@ class Project extends HXProject {
 	Contains also functions for enabling/disabling, get values and check existence
 **/
 enum abstract FeatureFlags(String) from String to String {
-	var MODS_ALLOWED		 = "MODS_ALLOWED";
-	var DISCORD_ALLOWED		 = "DISCORD_ALLOWED";
+	var MODS_ALLOWED = "MODS_ALLOWED";
+	var DISCORD_ALLOWED = "DISCORD_ALLOWED";
 	var TRANSLATIONS_ALLOWED = "TRANSLATIONS_ALLOWED";
-	//var VIDEOS_ALLOWED	 = "VIDEOS_ALLOWED";
+	//var VIDEOS_ALLOWED = "VIDEOS_ALLOWED"; //PLANNED
 
 	public function set(project:Project, ?enable:Bool = true) {
 		var enabled:Bool = (enable == true || enable == null);
@@ -521,8 +524,10 @@ enum abstract FeatureFlags(String) from String to String {
 		}
 
 		var exists = project.defs.filter(i -> i.name == this)[0];
-		if (exists != null) { exists.enabled = enabled; }
-		else { project.defs.push({ name: this, enabled: enable ?? false }); }
+		if (exists != null)
+			exists.enabled = enabled;
+		else
+			project.defs.push({ name: this, enabled: enable ?? false });
 	}
 
 	public function get(project:Project):Bool {
