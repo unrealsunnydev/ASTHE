@@ -13,7 +13,8 @@ class OptionsState extends StateManager {
 		"System",
 		"Display",
 		"Gameplay",
-		"Controls"
+		"Controls",
+		"Data"
 		#if TRANSLATIONS_ALLOWED , "Language" #end
 	];
 	private var curSelected:Int = 0;
@@ -82,18 +83,26 @@ class OptionsState extends StateManager {
 	}
 
 	function openSelectedSubstate(lbl:String) {
-		AstheSound.playSound(ConstantSound.MENU_ACCEPT);
+		lbl = lbl.toLowerCase();
 
-		switch (lbl.toLowerCase()) {
-			case "system":   openSubState(new asthe.options.substates.System()  );
-			case "display":  openSubState(new asthe.options.substates.Display() );
+		var valid:Bool = (lbl != "data"); // This is the only thing I could think to validate this
+
+		if (valid)
+			AstheSound.playSound(ConstantSound.MENU_ACCEPT);
+		else
+			AstheSound.playSound(ConstantSound.FAIL);
+
+		switch (lbl) {
+			case "system": openSubState(new asthe.options.substates.System());
+			case "display": openSubState(new asthe.options.substates.Display());
 			case "gameplay": openSubState(new asthe.options.substates.Gameplay());
 			case "controls": openSubState(new asthe.options.substates.Controls());
+			case "data": openSubState(new asthe.options.substates.Data());
 			case "language": openSubState(new asthe.options.substates.Language());
 			default:
 				trace("Unknown option: '{0}'".error(), lbl);
-				AstheSound.playSound(ConstantSound.FAIL);
-				return;
 		}
+
+		return;
 	}
 }

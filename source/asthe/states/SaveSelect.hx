@@ -71,24 +71,14 @@ class SaveSelect extends StateManager {
 
 		// Positions of all the sprites above are updated on `changeSlot()`
 		arrow1 = AstheSprite.create(0, 0, "menus/saveSelect/selectArrow");
-		arrow1.color = Constants.SAVE_SELECTED_ARROW_COLOR[0];
-		arrow1.cameras = [camFront];
-		add(arrow1);
-
 		arrow2 = AstheSprite.create(0, 0, "menus/saveSelect/selectArrow");
-		arrow2.color = Constants.SAVE_SELECTED_ARROW_COLOR[1];
-		arrow2.cameras = [camFront];
-		add(arrow2);
-
 		arrow3 = AstheSprite.create(0, 0, "menus/saveSelect/selectArrowFlip");
-		arrow3.color = arrow1.color;
-		arrow3.cameras = [camFront];
-		add(arrow3);
-
 		arrow4 = AstheSprite.create(0, 0, "menus/saveSelect/selectArrowFlip");
-		arrow4.color = arrow2.color;
-		arrow4.cameras = [camFront];
-		add(arrow4);
+		for (num => i in [arrow1, arrow2, arrow3, arrow4]) {
+			i.color = (num % 2 == 0) ? Constants.SAVE_SELECTED_ARROW_COLOR[0] : Constants.SAVE_SELECTED_ARROW_COLOR[1];
+			i.cameras = [camFront];
+			add(i);
+		}
 
 		changeSlot();
 
@@ -117,7 +107,8 @@ class SaveSelect extends StateManager {
 			switch (getSaveState(curSlot)) {
 				case New:
 					changeCharacter(controls.UP ? -1 : 1);
-				default:
+				case Clear: // TODO: Change zones
+				case InProgress:
 			}
 		}
 
@@ -210,20 +201,16 @@ class SaveEntry extends FlxSpriteGroup {
 		var save:AstheSprite = AstheSprite.create(0, 0, "menus/saveSelect/save");
 		add(save);
 
+		// This was supose to be the ZONE label
 		//var label:AstheBitmapText =
 
-		for (i in 0...7) {
-			var colors:Array<String> = [
-				"cyan", "red", "green", "yellow", "gray", "purple", "blue"
-			];
+		var colors:Array<String> = ["cyan", "red", "green", "yellow", "gray", "purple", "blue"];
 
+		for (i in 0...7) {
 			var emerald:AstheSprite = AstheSprite.createAdaptiveSpriteSheet(2, save.height - 12, "menus/saveSelect/emeralds");
 			emerald.x += ((emerald.width / emerald.frameCount) * i) + i;
-
 			emerald.animation.add(colors[i], [i], false, false);
-
 			emerald.animation.play(colors[i]);
-
 			emerald.visible = (ClientPrefs.slotExists(id)) ? (data?.emeralds[i] ?? false) : false;
 			add(emerald);
 		}

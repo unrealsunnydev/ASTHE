@@ -68,7 +68,7 @@ class ClientPrefs {
 	public static var defaultButtons:Map<String, Array<FlxGamepadInputID>> = null;
 
 	private static var gameSave:FlxSave;
-	public static var gameplay:Null<GameData>;
+	public static var gameplay:Null<GameData> = null;
 	public static var currentSlot:Int = -1;
 
 	/** @see https://github.com/ShadowMario/FNF-PsychEngine/blob/main/source/backend/CoolUtil.hx#L161 **/
@@ -120,8 +120,6 @@ class ClientPrefs {
 			save.data.keyboard = keyBinds;
 			save.data.gamepad = gamepadBinds;
 			save.flush();
-
-			FlxG.log.add("Saved preferences!");
 		} catch(e:Dynamic) {
 			FlxG.log.error("Error when saving preferences: " + e);
 		}
@@ -130,9 +128,8 @@ class ClientPrefs {
 	public static function loadPrefs() {
 		try {
 			for (key in Reflect.fields(data)) {
-				if (Reflect.hasField(FlxG.save.data, key)) {
+				if (Reflect.hasField(FlxG.save.data, key))
 					Reflect.setField(data, key, Reflect.field(FlxG.save.data, key));
-				}
 			}
 
 			#if (!html5 && !switch)
@@ -184,7 +181,7 @@ class ClientPrefs {
 				}
 			}
 
-			trace("Loaded preferences!".info());
+			trace("Loaded preferences!".infoCustom("CLIENTPREFS", GREEN).info());
 		}
 		catch(e:Dynamic) {
 			trace("Error when loading preferences: {0}".error(), e);
@@ -236,12 +233,12 @@ class ClientPrefs {
 		gameSave.flush();
 	}
 
-	public static function saveSlot():Void {
+	public static function saveSlot(slot:Int):Void {
 		if (gameSave == null){
 			throw("Cannot save game data! Slot is null".error());
 		}
 
-		gameSave.bind("slot" + currentSlot, getSavePath());
+		gameSave.bind("slot" + slot, getSavePath());
 		gameSave.data.gameplay = gameplay;
 		gameSave.flush();
 	}
@@ -272,14 +269,19 @@ class ClientPrefs {
 		var save = new FlxSave();
 		save.bind("slot" + slot, getSavePath());
 
-		save.erase();
+		if (!save.isEmpty())
+			save.erase();
+		else {
+			trace("Cannot delete slot {0} because it's empty.".warn(), slot);
+			return;
+		}
 	}
 
 	public static function slotExists(slot:Int):Bool {
 		var save = new FlxSave();
 		save.bind("slot" + slot, getSavePath());
 
-		return save.data.gameplay != null;
+		return !save.isEmpty();
 	}
 }
 
