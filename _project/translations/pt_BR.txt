@@ -1,3 +1,7 @@
+Project=Projeto
+Defines=Definições
+Libraries=Dependências
+
 Company=Empresa
 Package=Pacote
 AppFile=Arquivo de Aplicativo
@@ -6,3 +10,6 @@ Enabled=Ativado
 Disabled=Desativado
 
 Cleaning...=Limpando...
+Done=Feito
+Cleaning the assets folder...=Limpando a pasta de acervos...
+The path doesn't exists! ({0})=O caminho não existe! ({0})

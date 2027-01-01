@@ -31,7 +31,7 @@ class Project extends HXProject {
 	inline public static final DESCRIPTION = "Small Sonic the Hedgehog engine made in HaxeFlixel";
 
 	/** Rule: MAJOR.MINOR.BUGFIX-PATCH **/
-	inline public static final VERSION = "1.5.7";
+	inline public static final VERSION = "1.6.7";
 
 	/** Name of the company, or developer **/
 	inline public static final COMPANY = "Sunnydev31";
@@ -76,9 +76,8 @@ class Project extends HXProject {
 		super();
 
 		#if !target.unicode
-		if (isWindows() && isTarget("cpp")) {
+		if (isWindows() && isTarget("cpp"))
 			Sys.command("chcp 65001 > nul");
-		}
 		#end
 		L10n.load();
 
@@ -130,9 +129,8 @@ class Project extends HXProject {
 
 		templatePaths.push("_project/templates");
 
-		if (isWindows() && PLATFORM_SETTINGS.windows.visualElements) {
+		if (isWindows() && PLATFORM_SETTINGS.windows.visualElements)
 			includeAssets("_project/resources/windows", "");
-		}
 
 		sources.push("source");
 
@@ -225,11 +223,8 @@ class Project extends HXProject {
 					// Symbolic icons folder
 					var symPath = haxe.io.Path.join([pLocal, "symbolic", "apps"]);
 
-					if (!sys.FileSystem.exists(scalPath))
-						sys.FileSystem.createDirectory(scalPath);
-
-					if (!sys.FileSystem.exists(symPath))
-						sys.FileSystem.createDirectory(symPath);
+					FileUtil.createMissingDirectory(scalPath);
+					FileUtil.createMissingDirectory(symPath);
 
 					Sys.command("cp", ["./_project/icons/icon.svg", '$scalPath/$PACKAGE_NAME.svg']);
 					Sys.command("cp", ["./_project/icons/icon_monochrome.svg", '$symPath/$PACKAGE_NAME.svg']);
@@ -251,25 +246,27 @@ class Project extends HXProject {
 		else
 			echo(L10n.t("Cleaning..."));
 
-		exportBuildSpecs();
-		buildHXCPP();
+		if (isBuilding()) {
+			exportBuildSpecs();
+			buildHXCPP();
+		}
 	}
 
 	function displayProject():Void {
 		echo("");
 		echo('$TITLE v$VERSION');
-		echo("------------------------ PROJECT -----------------------");
+		echo("------------------------ " + L10n.t("Project").toUpperCase() + " -----------------------");
 		dotPad(L10n.t("Company"), COMPANY);
 		dotPad(L10n.t("Package"), PACKAGE_NAME);
 		dotPad(L10n.t("AppFile"), FILE);
 
 		if (isDebug()) {
-			echo("------------------------ DEFINES -----------------------");
+			echo("------------------------ " + L10n.t("Defines").toUpperCase() + " -----------------------");
 			for (num => i in this.defs) {
 				dotPad(i.name, L10n.t(i.enabled ? 'Enabled' : 'Disabled'), null);
 			}
 
-			echo("----------------------- LIBRARIES ----------------------");
+			echo("----------------------- " + L10n.t("Libraries").toUpperCase() + " ----------------------");
 			for (num => i in this.hxlibs) {
 				dotPad(i.name, L10n.t(i.enabled ? 'Enabled' : 'Disabled'), null);
 			}
@@ -279,20 +276,24 @@ class Project extends HXProject {
 		echo("");
 	}
 
+	/**
+		Exports all infos about the current build, platform, host,
+		and more.
+	**/
 	function exportBuildSpecs():Void {
-		var file = "BUILD.txt";
-		var content =
+		sys.io.File.saveContent("BUILD.txt",
 		'FILE=$FILE\n'+
 		'DESCRIPTION=$DESCRIPTION\n'+
 		'PACKAGE_NAME=$PACKAGE_NAME\n'+
 		'APP_PATH=${this.app.path}\n'+
 		'IS_WINDOWS=${isWindows()}\n'+
 		'IS_LINUX=${isLinux()}\n'+
-		'IS_MACOS=${isMacOS()}';
-		
-		sys.io.File.saveContent(file, content);
+		'IS_MACOS=${isMacOS()}');
 	}
 
+	/**
+		Clears the assets folder of the current build
+	**/
 	function clearAssets() {
 		if (!isBuilding()) return;
 
@@ -311,7 +312,9 @@ class Project extends HXProject {
 		final BASE = haxe.io.Path.join([this.app.path, getTarget(), "bin"]);
 
 		if (sys.FileSystem.exists(BASE)) {
-			if (isDebug()) echo("Cleaning the assets folder...");
+			if (isDebug())
+				echo(L10n.t("Cleaning the assets folder..."));
+
 			for (i in files) {
 				var path = haxe.io.Path.join([BASE, i]);
 
@@ -323,13 +326,17 @@ class Project extends HXProject {
 		}
 		else {
 			if(isDebug())
-				echo("The path doesn't exists! ("+ BASE +")");
+				echo(L10n.t("The path doesn't exists! ({0})", [BASE]));
 		}
 
-		if(isDebug()) echo("Done");
+		if(isDebug()) echo(L10n.t("Done"));
 	}
 
 	// { region Platform functions
+	/**
+		Checks if the project is being built on a desire platform
+		@param name Platform name (`android`, `ios`, `linux`, `mac`, `web`, `windows`)
+	**/
 	function isPlatform(name:String):Bool {
 		name = normalizePlatNames(name);
 
@@ -365,31 +372,47 @@ class Project extends HXProject {
 			default: false;
 		}
 	}
-	function getTarget():String {
-		return Std.string(this.target);
-	}
 
+	/** Returns a build target **/
+	function getTarget():String
+		return Std.string(this.target);
+
+	/** Is this being built on Windows? **/
 	function isWindows():Bool return isPlatform("windows");
+	/** Is this being built on Linux? **/
 	function isLinux():Bool return isPlatform("linux");
+	/** Is this being built on MacOS? **/
 	function isMacOS():Bool return isPlatform("mac");
+	/** Is this being built on Android? **/
 	function isAndroid():Bool return isPlatform("android");
+	/** Is this being built on IOS? **/
 	function isIOS():Bool return isPlatform("ios");
+	/** Is this being built on Web? **/
 	function isWeb():Bool return isPlatform("web");
 
-	function isBuilding():Bool return (this.command == "build" || this.command == "test");
+	/**
+		Checks if the Lime command is `build` or `test`
+	**/
+	function isBuilding():Bool
+		return (this.command == "build" || this.command == "test");
 
-	function isGitActions():Bool {
-		var env = Sys.getEnv("GITHUB_ACTIONS");
-		return !StringUtil.isBlank(env);
-	}
+	/**
+		Checks if the project is building on Github Actions
+	**/
+	function isGitActions():Bool
+		return !StringUtil.isBlank(Sys.getEnv("GITHUB_ACTIONS"));
 
+	/**
+		Normalize the name of a desire platform
+		@param name Name of the platform
+	**/
 	function normalizePlatNames(name:String):String {
-		var n = name.trim().toLowerCase().replace(" ", "_");
+		name = name.trim().toLowerCase().replace(" ", "_");
 
 		return switch (n) {
 			case "macos" | "darwin": "mac";
 			case "nekovm": "neko";
-			default: n;
+			default: name;
 		}
 	}
 	// } end region
@@ -398,16 +421,26 @@ class Project extends HXProject {
 	function isFinal():Bool return this.targetFlags.exists("final");
 
 	// { region Library helpers
-	function addHaxelib(name:String, ?condition:Bool, ?version:String	) {
+	/**
+		Adds/Enable a haxelib to use on the project
+		@param name Haxelib to add
+		@param condition On what ocasion should this lib be added?\
+		leave it null if it doesn't need this. 
+		@param version The haxelib version to add
+	**/
+		function addHaxelib(name:String, ?condition:Bool, ?version:String) {
 		var enabled = condition ?? true;
 
-		if (enabled) {
+		if (enabled)
 			this.haxelibs.push(new Haxelib(name, (version.isBlank() ? null : version)));
-		}
 
 		this.hxlibs.push({name: name, enabled: enabled});
 	}
 
+	/**
+		Returns the path of an haxelib.
+		@param lib Haxelib to track it's path
+	**/
 	function getHaxelibPath(lib:String):String {
 		var p = new sys.io.Process("haxelib", ["path", lib]);
 		var a:String = "";
@@ -512,9 +545,8 @@ enum abstract FeatureFlags(String) from String to String {
 	public function set(project:Project, ?enable:Bool = true) {
 		var enabled:Bool = (enable == true || enable == null);
 
-		if (enabled) {
+		if (enabled)
 			project.haxedefs.set(this, "");
-		}
 		else {
 			if (has(project))
 				project.haxedefs.remove(this);
@@ -527,11 +559,9 @@ enum abstract FeatureFlags(String) from String to String {
 			project.defs.push({ name: this, enabled: enable ?? false });
 	}
 
-	public function get(project:Project):Bool {
+	public function get(project:Project):Bool
 		return (has(project) && project.haxedefs.get(this) == "");
-	}
 
-	public function has(project:Project):Bool {
+	public function has(project:Project):Bool
 		return project.haxedefs.exists(this);
-	}
 }

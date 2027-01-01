@@ -48,8 +48,7 @@ class FileUtil {
 	public static function appendToFile(path:String, msg:String):Void {
 		var p = new Path(path);
 
-		if (!sys.FileSystem.exists(p.dir))
-			sys.FileSystem.createDirectory(p.dir);
+		createMissingDirectory(p.dir);
 
 		try {
 			var out:FileOutput = File.append(path, false);
@@ -69,12 +68,12 @@ class FileUtil {
 		@param msg 
 	**/
 	public static function saveContent(path:Null<String> = null, content:Dynamic):Void {
-		if (StringUtil.isBlank(path)) {trace("'path' is blank!"); return;}
+		if (StringUtil.isBlank(path))
+			trace("'path' is blank!"); return;
 
 		var p = new Path(path);
 
-		if (!sys.FileSystem.exists(p.dir))
-			sys.FileSystem.createDirectory(p.dir);
+		createMissingDirectory(p.dir);
 
 		try {
 			File.saveContent(path, Std.string(content));
@@ -82,5 +81,16 @@ class FileUtil {
 		catch (e:Dynamic) {
 			trace("Error when saving '"+ path +"': " + e);
 		}
+	}
+
+	/**
+		Creates a directory if it doesn't exists
+		@param path Path to directory
+	**/
+	public static function createMissingDirectory(path:String):Void {
+		if (!FileSystem.exists(path))
+			FileSystem.createDirectory(path);
+		else
+			return;
 	}
 }

@@ -11,7 +11,6 @@ class Language {
 	static var curLang:String = #if (target.unicode) lime.system.Locale.currentLocale #else "en_US" #end;
 
 	public static function load() {
-		trace(curLang);
 		if (curLang != "en_US") {
 			if (!FileSystem.exists('_project/translations/$curLang.txt') || curLang == null) {
 				trace("Unable to load translation data for language '" + curLang + "'!");
@@ -25,12 +24,8 @@ class Language {
 
 				var sep = text.indexOf("=");
 
-				if (sep != -1) {
-					var key = text.substr(0, sep);
-					var value = text.substr(sep + 1);
-
-					trans.set(key, value);
-				}
+				if (sep != -1)
+					trans.set(text.substr(0, sep), text.substr(sep + 1));
 			}
 		}
 		return;
