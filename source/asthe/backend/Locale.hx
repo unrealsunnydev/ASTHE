@@ -16,10 +16,10 @@ class Locale {
 	public static var tongue:Null<FireTongue> = null;
 
 	/**
-		Gets an translation phrase
+		Gets an translation string
 		@param key String key on files
-		@param defaultPhrase Phrase in English
-		@param values Any phrase that has "`{1}`, `{2}`..." will be replaced with any value inserted following a sequence
+		@param context The group/context of files that has this key
+		@param values Any string that has "`{0}`, `{1}`..." will be replaced with any value inserted following a sequence
 		@return String
 	**/
 	inline public static function getString(key:String = "", context:String = "data", values:Null<Array<Dynamic>> = null):String {
