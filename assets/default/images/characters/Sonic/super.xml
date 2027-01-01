@@ -1,10 +1,82 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TextureAtlas imagePath="super.png">
-	<SubTexture	name="SuperTransform0000" x="80" y="1" width="25" height="32" centerX="-14" centerY="-16"/>
-	<SubTexture	name="SuperTransform0001" x="80" y="1" width="25" height="32" centerX="-14" centerY="-16"/>
-	<SubTexture	name="SuperTransform0002" x="105" y="1" width="30" height="44" centerX="-16" centerY="-23"/>
-	<SubTexture	name="SuperTransform0003" x="105" y="1" width="30" height="44" centerX="-16" centerY="-23"/>
-	<SubTexture	name="SuperTransform0004" x="135" y="1" width="28" height="47" centerX="-14" centerY="-24"/>
-	<SubTexture	name="SuperTransform0005" x="164" y="1" width="28" height="48" centerX="-14" centerY="-25"/>
-	<SubTexture	name="SuperTransform0006" x="193" y="1" width="28" height="47" centerX="-14" centerY="-24"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Created with Heroic Packer v0.1.8 https://heroicpacker.heroeyad.dev/
+-->
+<TextureAtlas imagePath="super.png" width="437" height="237" spritePadding="0" borderPadding="0">
+	<SubTexture name="SuperBouncing0000" x="167" y="92" width="30" height="45"/>
+	<SubTexture name="SuperBreathing0000" x="75" y="195" width="39" height="42"/>
+	<SubTexture name="SuperCdTwirl0000" x="213" y="0" width="23" height="44" frameX="-1" frameY="0" frameWidth="31" frameHeight="44"/>
+	<SubTexture name="SuperCdTwirl0001" x="237" y="44" width="29" height="43" frameX="0" frameY="0" frameWidth="31" frameHeight="44"/>
+	<SubTexture name="SuperCdTwirl0002" x="259" y="0" width="29" height="43" frameX="-2" frameY="0" frameWidth="31" frameHeight="44"/>
+	<SubTexture name="SuperCdTwirl0003" x="236" y="0" width="23" height="44" frameX="-7" frameY="0" frameWidth="31" frameHeight="44"/>
+	<SubTexture name="SuperCdTwirl0004" x="208" y="45" width="29" height="44" frameX="-1" frameY="0" frameWidth="31" frameHeight="44"/>
+	<SubTexture name="SuperClingingOn0000" x="389" y="27" width="47" height="27" frameX="0" frameY="-1" frameWidth="48" frameHeight="28"/>
+	<SubTexture name="SuperClingingOn0001" x="389" y="0" width="48" height="27" frameX="0" frameY="0" frameWidth="48" frameHeight="28"/>
+	<SubTexture name="SuperFlailing 10000" x="294" y="79" width="31" height="37" frameX="-2" frameY="0" frameWidth="35" frameHeight="37"/>
+	<SubTexture name="SuperFlailing 10001" x="265" y="174" width="34" height="37" frameX="0" frameY="0" frameWidth="35" frameHeight="37"/>
+	<SubTexture name="SuperFlailing 10002" x="299" y="165" width="33" height="37" frameX="-1" frameY="0" frameWidth="35" frameHeight="37"/>
+	<SubTexture name="SuperHangMove0000" x="0" y="55" width="32" height="54" frameX="0" frameY="0" frameWidth="32" frameHeight="56"/>
+	<SubTexture name="SuperHangMove0001" x="0" y="0" width="27" height="55" frameX="-3" frameY="-1" frameWidth="32" frameHeight="56"/>
+	<SubTexture name="SuperHangMove0002" x="27" y="0" width="32" height="54" frameX="0" frameY="0" frameWidth="32" frameHeight="56"/>
+	<SubTexture name="SuperRunning0000" x="351" y="37" width="38" height="33"/>
+	<SubTexture name="SuperRunning0001" x="361" y="195" width="38" height="30" frameX="0" frameY="-3" frameWidth="38" frameHeight="33"/>
+	<SubTexture name="SuperSkidding0000" x="197" y="182" width="38" height="43" frameX="0" frameY="-3" frameWidth="38" frameHeight="46"/>
+	<SubTexture name="SuperSkidding0001" x="235" y="132" width="38" height="42" frameX="0" frameY="-4" frameWidth="38" frameHeight="46"/>
+	<SubTexture name="SuperSkidding0002" x="198" y="134" width="37" height="43" frameX="-1" frameY="-3" frameWidth="38" frameHeight="46"/>
+	<SubTexture name="SuperSkidding0003" x="172" y="137" width="26" height="45" frameX="-4" frameY="-1" frameWidth="38" frameHeight="46"/>
+	<SubTexture name="SuperFanRotate0000" x="265" y="211" width="45" height="26" frameX="0" frameY="0" frameWidth="45" frameHeight="27"/>
+	<SubTexture name="SuperFanRotate0001" x="386" y="80" width="44" height="26" frameX="0" frameY="0" frameWidth="45" frameHeight="27"/>
+	<SubTexture name="SuperFanRotate0002" x="389" y="54" width="45" height="26" frameX="0" frameY="0" frameWidth="45" frameHeight="27"/>
+	<SubTexture name="SuperFanRotate0003" x="337" y="135" width="39" height="27" frameX="-3" frameY="0" frameWidth="45" frameHeight="27"/>
+	<SubTexture name="SuperFanRotate0004" x="397" y="166" width="39" height="27" frameX="-3" frameY="0" frameWidth="45" frameHeight="27"/>
+	<SubTexture name="SuperFlailing 10000" x="24" y="109" width="24" height="48" frameX="0" frameY="-2" frameWidth="25" frameHeight="50"/>
+	<SubTexture name="SuperFlailing 10001" x="0" y="109" width="24" height="49" frameX="0" frameY="-1" frameWidth="25" frameHeight="50"/>
+	<SubTexture name="SuperFlailing 10002" x="80" y="141" width="24" height="47" frameX="-1" frameY="-3" frameWidth="25" frameHeight="50"/>
+	<SubTexture name="SuperFlailing 10003" x="28" y="157" width="24" height="48" frameX="-1" frameY="-2" frameWidth="25" frameHeight="50"/>
+	<SubTexture name="SuperFlailing 20000" x="71" y="47" width="28" height="47" frameX="-1" frameY="0" frameWidth="30" frameHeight="50"/>
+	<SubTexture name="SuperFlailing 20001" x="88" y="0" width="28" height="47" frameX="-1" frameY="-1" frameWidth="30" frameHeight="50"/>
+	<SubTexture name="SuperFlailing 20002" x="52" y="148" width="28" height="47" frameX="-2" frameY="-2" frameWidth="30" frameHeight="50"/>
+	<SubTexture name="SuperFlailing 20003" x="114" y="187" width="29" height="46" frameX="0" frameY="-2" frameWidth="30" frameHeight="50"/>
+	<SubTexture name="SuperHanging0000" x="227" y="89" width="36" height="43" frameX="-1" frameY="0" frameWidth="40" frameHeight="43"/>
+	<SubTexture name="SuperHanging0001" x="288" y="0" width="39" height="40" frameX="-1" frameY="0" frameWidth="40" frameHeight="43"/>
+	<SubTexture name="SuperIdle0000" x="143" y="186" width="27" height="45" frameX="-1" frameY="0" frameWidth="29" frameHeight="45"/>
+	<SubTexture name="SuperIdle0001" x="170" y="186" width="27" height="45" frameX="-1" frameY="0" frameWidth="29" frameHeight="45"/>
+	<SubTexture name="SuperIdle0002" x="180" y="45" width="28" height="45" frameX="0" frameY="0" frameWidth="29" frameHeight="45"/>
+	<SubTexture name="SuperLookDown0000" x="266" y="43" width="26" height="41" frameX="-4" frameY="0" frameWidth="32" frameHeight="41"/>
+	<SubTexture name="SuperLookDown0001" x="43" y="205" width="32" height="32" frameX="0" frameY="-9" frameWidth="32" frameHeight="41"/>
+	<SubTexture name="SuperLookUp0000" x="263" y="87" width="31" height="41" frameX="-3" frameY="0" frameWidth="34" frameHeight="41"/>
+	<SubTexture name="SuperLookUp0001" x="273" y="128" width="34" height="37" frameX="0" frameY="-4" frameWidth="34" frameHeight="41"/>
+	<SubTexture name="SSuperPeelOut0000" x="332" y="162" width="38" height="33"/>
+	<SubTexture name="SSuperPeelOut0001" x="399" y="136" width="38" height="30" frameX="0" frameY="-3" frameWidth="38" frameHeight="33"/>
+	<SubTexture name="SuperPushing0000" x="127" y="47" width="30" height="46" frameX="0" frameY="-1" frameWidth="30" frameHeight="47"/>
+	<SubTexture name="SuperPushing0001" x="143" y="140" width="29" height="46" frameX="-1" frameY="-1" frameWidth="30" frameHeight="47"/>
+	<SubTexture name="SuperPushing0002" x="143" y="0" width="30" height="46" frameX="0" frameY="-1" frameWidth="30" frameHeight="47"/>
+	<SubTexture name="SuperPushing0003" x="59" y="0" width="29" height="47" frameX="-1" frameY="0" frameWidth="30" frameHeight="47"/>
+	<SubTexture name="SuperTransform0000" x="336" y="195" width="25" height="32" frameX="-2" frameY="-4" frameWidth="30" frameHeight="48"/>
+	<SubTexture name="SuperTransform0001" x="197" y="90" width="30" height="44" frameX="0" frameY="-2" frameWidth="30" frameHeight="48"/>
+	<SubTexture name="SuperTransform0002" x="77" y="94" width="28" height="47" frameX="0" frameY="-1" frameWidth="30" frameHeight="48"/>
+	<SubTexture name="SuperTransform0003" x="0" y="158" width="28" height="48" frameX="0" frameY="0" frameWidth="30" frameHeight="48"/>
+	<SubTexture name="SuperTransform0004" x="99" y="47" width="28" height="47" frameX="0" frameY="-1" frameWidth="30" frameHeight="48"/>
+	<SubTexture name="SuperTwirlH0000" x="324" y="40" width="27" height="37" frameX="-2" frameY="0" frameWidth="32" frameHeight="40"/>
+	<SubTexture name="SuperTwirlH0001" x="325" y="77" width="30" height="34" frameX="-1" frameY="-3" frameWidth="32" frameHeight="40"/>
+	<SubTexture name="SuperTwirlH0002" x="235" y="212" width="29" height="25" frameX="-2" frameY="-3" frameWidth="32" frameHeight="40"/>
+	<SubTexture name="SuperTwirlH0003" x="355" y="103" width="28" height="32" frameX="-2" frameY="-2" frameWidth="32" frameHeight="40"/>
+	<SubTexture name="SuperTwirlH0004" x="370" y="162" width="27" height="30" frameX="-5" frameY="-7" frameWidth="32" frameHeight="40"/>
+	<SubTexture name="SuperTwirlH0005" x="235" y="174" width="30" height="38" frameX="0" frameY="-2" frameWidth="32" frameHeight="40"/>
+	<SubTexture name="SuperTwirlH0006" x="292" y="40" width="32" height="39" frameX="0" frameY="-1" frameWidth="32" frameHeight="40"/>
+	<SubTexture name="SuperTwirlH0007" x="327" y="0" width="27" height="37" frameX="-1" frameY="0" frameWidth="32" frameHeight="40"/>
+	<SubTexture name="SuperTwirlH0008" x="355" y="70" width="31" height="33" frameX="-1" frameY="-1" frameWidth="32" frameHeight="40"/>
+	<SubTexture name="SuperTwirlH0009" x="354" y="0" width="30" height="33" frameX="-1" frameY="-3" frameWidth="32" frameHeight="40"/>
+	<SubTexture name="SuperTwirlH0010" x="310" y="202" width="26" height="35" frameX="-4" frameY="0" frameWidth="32" frameHeight="40"/>
+	<SubTexture name="SuperTwirlH0011" x="307" y="116" width="30" height="36" frameX="-1" frameY="0" frameWidth="32" frameHeight="40"/>
+	<SubTexture name="SuperWalking0000" x="144" y="93" width="23" height="46" frameX="-9" frameY="-1" frameWidth="40" frameHeight="47"/>
+	<SubTexture name="SuperWalking0001" x="48" y="101" width="29" height="47" frameX="-4" frameY="0" frameWidth="40" frameHeight="47"/>
+	<SubTexture name="SuperWalking0002" x="32" y="54" width="39" height="47" frameX="0" frameY="0" frameWidth="40" frameHeight="47"/>
+	<SubTexture name="SuperWalking0003" x="104" y="141" width="39" height="46" frameX="0" frameY="0" frameWidth="40" frameHeight="47"/>
+	<SubTexture name="SuperWalking0004" x="157" y="46" width="23" height="46" frameX="-10" frameY="-1" frameWidth="40" frameHeight="47"/>
+	<SubTexture name="SuperWalking0005" x="116" y="0" width="27" height="47" frameX="-7" frameY="0" frameWidth="40" frameHeight="47"/>
+	<SubTexture name="SuperWalking0006" x="173" y="0" width="40" height="45" frameX="0" frameY="0" frameWidth="40" frameHeight="47"/>
+	<SubTexture name="SuperWalking0007" x="105" y="94" width="39" height="46" frameX="-1" frameY="0" frameWidth="40" frameHeight="47"/>
+	<SubTexture name="SuperWaterSlide0000" x="0" y="206" width="43" height="31"/>
+	<SubTexture name="SuperWaterSlide0001" x="383" y="106" width="42" height="30" frameX="0" frameY="0" frameWidth="43" frameHeight="31"/>
 </TextureAtlas>
