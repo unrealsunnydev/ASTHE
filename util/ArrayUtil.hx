@@ -8,7 +8,7 @@ class ArrayUtil {
 		@return Bool
 		@author Sunnydev31 (unrealsunnydev)
 	**/
-	inline public static function isBlank<T>(arr:Null<Array<Dynamic>>):Bool {
+	inline public static function isBlank<T:Null<Array<Dynamic>>>(arr:T):Bool {
 		return @:nullSafety(Off) (arr == null || arr.length == 0);
 	}
 

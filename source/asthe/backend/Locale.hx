@@ -11,7 +11,7 @@ using util.StringUtil;
 
 	@author Sunnydev31 (unrealsunnydev)
 **/
-//@:nullSafety
+@:nullSafety
 class Locale {
 	public static var tongue:Null<FireTongue> = null;
 
@@ -22,12 +22,15 @@ class Locale {
 		@param values Any phrase that has "`{1}`, `{2}`..." will be replaced with any value inserted following a sequence
 		@return String
 	**/
-	inline public static function getString(key:String = "", context:String = "data", ?values:Array<Dynamic> = null):String {
+	inline public static function getString(key:String = "", context:String = "data", values:Null<Array<Dynamic>> = null):String {
 		var str:String = (key.isBlank()) ? "[!]" : key;
 
 		if (tongue != null) {
-			str = tongue.get(formatKey(key), context, true);
+			str = tongue.get(formatKey(key), context, true) ?? "[!]";
 
+			// we need to prove to nullSafety that 'values' isn't null
+			// our function doesn't works here it seems
+			@:nullSafety(Off)
 			if (!ArrayUtil.isBlank(values)) {
 				str = str.format(...values);
 
@@ -46,8 +49,8 @@ class Locale {
 		@param extension File extension to add ("txt", "png"...), "." will be added automatically
 		@return String
 	**/
-	inline public static function getFile(key:String, ?extension:String = ""):String {
-		if (key.isBlank()) throw "Unable to find a file because the key is null/empty!";
+	inline public static function getFile(key:String, extension:String = ""):String {
+		if (key.isBlank()) throw "Unable to find a file because the key is blank!";
 
 		var str:String = tongue?.get(key.trim(), "files") ?? key;
 
@@ -61,9 +64,8 @@ class Locale {
 		Formats the localization key string 
 		@param key The key to format
 	**/
-	inline static private function formatKey(key:Null<String>) {
+	inline static private function formatKey(key:String = "") {
 		final hideChars = ~/[~&\\\/;:<>#.,'"%?!]/g;
-		key ??= "";
 		return hideChars.replace(key.replace(' ', '_'), '').trim().toLowerCase();
 	}
 
@@ -75,8 +77,7 @@ class Locale {
 	**/
 	public static function init() {
 		tongue ??= new FireTongue(OPENFL, Case.Unchanged);
-
-		tongue.initialize({
+		tongue?.initialize({
 			locale: (ClientPrefs.data.options.language ?? Constants.LANGUAGE_DEFAULT),
 			replaceMissing: true,
 			checkMissing: true,
@@ -86,6 +87,6 @@ class Locale {
 
 	/** Callback when FireTongue loads the locale. **/
 	public static function onLoad():Void {
-		trace("Loaded! Locale: '{0}'".info(), (tongue?.locale ?? "not loaded!"));
+		trace("Locale loaded as '{0}'".info(), (tongue?.locale ?? "blank!"));
 	}
 }
