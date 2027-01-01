@@ -409,7 +409,7 @@ class Project extends HXProject {
 	function normalizePlatNames(name:String):String {
 		name = name.trim().toLowerCase().replace(" ", "_");
 
-		return switch (n) {
+		return switch (name) {
 			case "macos" | "darwin": "mac";
 			case "nekovm": "neko";
 			default: name;
