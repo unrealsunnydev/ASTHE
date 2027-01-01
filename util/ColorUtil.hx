@@ -95,7 +95,7 @@ class ColorUtil {
 		if (invertAlpha)
 			return red + green + blue + alpha;
 
-		return alpha + red + green + blue;
+		return '0x$alpha$red$green$blue';
 	}
 
 	public static function convertToRGB(input:Dynamic, fromColor:ColorInput, ?invertAlpha:Bool = false, ?bgr:Bool = false):Array<Int> {

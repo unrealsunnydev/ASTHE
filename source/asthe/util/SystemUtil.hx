@@ -9,8 +9,8 @@ import sys.io.Process;
 #end
 
 class SystemUtil {
-	@:isVar
-	public static var ACCENT_COLOR(get, set):Int = 0xFFFFFF;
+	inline private static final DEFAULT_ACCENT_COLOR:Int = 0xFFFF0000;
+	@:isVar public static var ACCENT_COLOR(get, set):Int = DEFAULT_ACCENT_COLOR;
 
 	/**
 		Returns the Directory Separator character  
@@ -102,7 +102,7 @@ class SystemUtil {
 			#else
 			trace(errorMsg.error());
 			#end
-			return 0xFFFFFF;
+			return DEFAULT_ACCENT_COLOR;
 		}
 
 		#if (windows && sys)
@@ -114,7 +114,7 @@ class SystemUtil {
 		// Conversion from ABRG to ARGB
 		var accent:String = ColorUtil.convertToHex(result.split("    ")[3].trim(), HEX, false, true);
 
-		trace('Loaded!'.info() #if debug + '\nParsed: . $accent' #end);
+		trace('Loaded!'.info() #if debug + ' Parsed: $accent, ToInt: ${Std.parseInt(accent)}' #end);
 		return Std.parseInt(accent);
 		#elseif (linux && sys)
 		final HOME:String = Sys.getEnv("HOME");
@@ -150,16 +150,14 @@ class SystemUtil {
 		#end
 	}
 
-	private static function get_ACCENT_COLOR():Int {
-		return (ACCENT_COLOR ?? 0xFFFFFFFF);
-	}
+	private static function get_ACCENT_COLOR():Int
+		return (ACCENT_COLOR ?? DEFAULT_ACCENT_COLOR);
 
 	private static function set_ACCENT_COLOR(value:Null<Int>):Int {
-		if (value == null) {
+		if (value == null)
 			trace("Value for accent color is null!".warn());
-		}
 
-		return ACCENT_COLOR = (value ?? 0xFFFFFFFF);
+		return ACCENT_COLOR = (value ?? DEFAULT_ACCENT_COLOR);
 	}
 
 	public static function getSystemName():String {
